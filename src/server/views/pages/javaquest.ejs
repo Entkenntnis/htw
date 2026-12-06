@@ -48,6 +48,7 @@
   (() => {
     const frame = document.getElementById('javaquest-frame')
     const { solved, csrf } = window.JAVAQUEST_BOOTSTRAP
+    const reportedAttempts = new Set()
 
     function sendInit() {
       frame.contentWindow?.postMessage(
@@ -66,6 +67,16 @@
       if (data.type === 'javaquest:ready') {
         console.log('sending init')
         sendInit()
+        return
+      }
+
+      if (data.type === 'javaquest:attempt') {
+        const id = data.id
+        if (!Number.isInteger(id) || id <= 0) return
+        if (reportedAttempts.has(id)) return
+
+        reportedAttempts.add(id)
+        fetch('/api/event?key=' + encodeURIComponent('jq_attempt_' + id))
         return
       }
 

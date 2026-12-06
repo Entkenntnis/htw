@@ -279,6 +279,8 @@ export function setupLiveAnalyze(App) {
      */
     const javaquestData = []
 
+    const javaquestAttemptData = new Map()
+
     byKey.forEach((agg, key) => {
       if (key.startsWith('wwwm_correct_')) {
         wwwmData.push({ key, ...agg })
@@ -310,6 +312,11 @@ export function setupLiveAnalyze(App) {
       }
       if (key.startsWith('jq_solve_')) {
         javaquestData.push({ key, ...agg })
+        byKey.delete(key)
+      }
+      if (key.startsWith('jq_attempt_')) {
+        const id = parseInt(key.substring('jq_attempt_'.length))
+        javaquestAttemptData.set(id, agg)
         byKey.delete(key)
       }
     })
@@ -409,28 +416,43 @@ export function setupLiveAnalyze(App) {
       })
       .join('<br>')
 
-    javaquestData.sort(
-      (a, b) =>
-        parseInt(a.key.substring('jq_solve_'.length)) -
-        parseInt(b.key.substring('jq_solve_'.length))
+    const solveById = new Map(
+      javaquestData.map((entry) => [
+        parseInt(entry.key.substring('jq_solve_'.length)),
+        entry,
+      ])
     )
 
+    const javaquestIds = [
+      ...new Set([...solveById.keys(), ...javaquestAttemptData.keys()]),
+    ].sort((a, b) => a - b)
+
     const javaquestLines =
-      javaquestData.length > 0
-        ? javaquestData
-            .map((entry) => {
-              const id = parseInt(entry.key.substring('jq_solve_'.length))
+      javaquestIds.length > 0
+        ? javaquestIds
+            .map((id) => {
               const meta = javaquestLevelsById.get(id)
+              const solved = solveById.get(id)
+              const solvedUsers = solved?.users ?? new Set()
+              const attemptUsers =
+                javaquestAttemptData.get(id)?.users ?? new Set()
+              const participants = new Set([...solvedUsers, ...attemptUsers])
+              const successRate =
+                participants.size > 0
+                  ? Math.round((solvedUsers.size / participants.size) * 100)
+                  : 100
+
               const label = meta
                 ? `${meta.chapter}.${meta.position} ${meta.title} (${id})`
                 : `Aufgabe ${id}`
+
               return `<span title="${
                 meta
                   ? `Kapitel ${meta.chapter} – ${escapeHTML(meta.chapterTitle)}`
                   : ''
               }" style="width:350px; display:inline-block;">${escapeHTML(
                 label
-              )}</span> ${entry.total} mal gelöst`
+              )}</span> ${solved?.total ?? 0} mal gelöst · ${successRate}% Erfolgsquote`
             })
             .join('<br>')
         : 'Noch keine Lösungen'

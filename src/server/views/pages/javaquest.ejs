@@ -76,7 +76,7 @@
         if (reportedAttempts.has(id)) return
 
         reportedAttempts.add(id)
-        fetch('/api/event?key=' + encodeURIComponent('jq_attempt_' + id))
+        fetch('/api/event?key=' + encodeURIComponent('jq-attempt-' + id))
         return
       }
 

@@ -310,12 +310,12 @@ export function setupLiveAnalyze(App) {
         hardModeChallengesSolves.push({ key, ...agg })
         byKey.delete(key)
       }
-      if (key.startsWith('jq_solve_')) {
+      if (key.startsWith('jq-solve-')) {
         javaquestData.push({ key, ...agg })
         byKey.delete(key)
       }
-      if (key.startsWith('jq_attempt_')) {
-        const id = parseInt(key.substring('jq_attempt_'.length))
+      if (key.startsWith('jq-attempt-')) {
+        const id = parseInt(key.substring('jq-attempt-'.length))
         javaquestAttemptData.set(id, agg)
         byKey.delete(key)
       }
@@ -418,7 +418,7 @@ export function setupLiveAnalyze(App) {
 
     const solveById = new Map(
       javaquestData.map((entry) => [
-        parseInt(entry.key.substring('jq_solve_'.length)),
+        parseInt(entry.key.substring('jq-solve-'.length)),
         entry,
       ])
     )

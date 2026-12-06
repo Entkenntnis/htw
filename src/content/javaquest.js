@@ -28,7 +28,7 @@ export function setupJavaquest(App) {
     const added = await App.mapMeta.addJavaquestCompleted(req.user.id, id)
 
     if (added) {
-      App.event.create('jq_solve_' + id, req.user.id)
+      App.event.create('jq-solve-' + id, req.user.id)
     }
 
     res.json({ ok: true })
@@ -36,7 +36,7 @@ export function setupJavaquest(App) {
 
   App.express.get('/javaquest', async (req, res) => {
     if (req.user) {
-      App.event.create('javaquest', req.user.id)
+      App.event.create('visit-javaquest', req.user.id)
     }
 
     const solved = req.user

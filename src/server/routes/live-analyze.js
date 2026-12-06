@@ -3,6 +3,7 @@ import { renderPage } from '../../helper/render-page.js'
 import { resolveFromDate } from '../../helper/date-range.js'
 import escapeHTML from 'escape-html'
 import { experimentDefs } from '../../data/experiments.js'
+import { javaquestLevelsById } from '../../data/javaquest-chapters.js'
 
 /**
  * @param {import("../../data/types.js").App} App
@@ -419,7 +420,17 @@ export function setupLiveAnalyze(App) {
         ? javaquestData
             .map((entry) => {
               const id = parseInt(entry.key.substring('jq_solve_'.length))
-              return `<span style="width:250px; display:inline-block;">Aufgabe ${id}</span> ${entry.total} mal gelöst`
+              const meta = javaquestLevelsById.get(id)
+              const label = meta
+                ? `${meta.chapter}.${meta.position} ${meta.title} (${id})`
+                : `Aufgabe ${id}`
+              return `<span title="${
+                meta
+                  ? `Kapitel ${meta.chapter} – ${escapeHTML(meta.chapterTitle)}`
+                  : ''
+              }" style="width:350px; display:inline-block;">${escapeHTML(
+                label
+              )}</span> ${entry.total} mal gelöst`
             })
             .join('<br>')
         : 'Noch keine Lösungen'

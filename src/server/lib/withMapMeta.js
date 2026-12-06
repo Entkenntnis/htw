@@ -173,12 +173,15 @@ export function withMapMeta(App) {
       const data = await App.mapMeta.get(userid)
       const completed = new Set(data.javaquestCompleted)
 
-      if (Number.isInteger(id) && id > 0) {
-        completed.add(id)
+      if (!Number.isInteger(id) || id <= 0 || completed.has(id)) {
+        return false
       }
 
+      completed.add(id)
       data.javaquestCompleted = [...completed]
       await App.storage.setItem(key(userid), JSON.stringify(data))
+
+      return true
     },
   }
 }

@@ -273,6 +273,11 @@ export function setupLiveAnalyze(App) {
      */
     const hardModeChallengesSolves = []
 
+    /**
+     * @type {(NonNullable<ReturnType<(typeof byKey)['get']>> & {'key': string})[]}
+     */
+    const javaquestData = []
+
     byKey.forEach((agg, key) => {
       if (key.startsWith('wwwm_correct_')) {
         wwwmData.push({ key, ...agg })
@@ -300,6 +305,10 @@ export function setupLiveAnalyze(App) {
       }
       if (key.startsWith('challenge_solved_hard_')) {
         hardModeChallengesSolves.push({ key, ...agg })
+        byKey.delete(key)
+      }
+      if (key.startsWith('jq_solve_')) {
+        javaquestData.push({ key, ...agg })
         byKey.delete(key)
       }
     })
@@ -398,6 +407,22 @@ export function setupLiveAnalyze(App) {
         })})`
       })
       .join('<br>')
+
+    javaquestData.sort(
+      (a, b) =>
+        parseInt(a.key.substring('jq_solve_'.length)) -
+        parseInt(b.key.substring('jq_solve_'.length))
+    )
+
+    const javaquestLines =
+      javaquestData.length > 0
+        ? javaquestData
+            .map((entry) => {
+              const id = parseInt(entry.key.substring('jq_solve_'.length))
+              return `<span style="width:250px; display:inline-block;">Aufgabe ${id}</span> ${entry.total} mal gelöst`
+            })
+            .join('<br>')
+        : 'Noch keine Lösungen'
 
     // now do the same with comlink_<id>_<label>, but group by id
     /**
@@ -559,6 +584,8 @@ export function setupLiveAnalyze(App) {
   <p>${wwwmLines}</p>
   <h2>Enough Pages</h2>
   <p>${enoughPageLines}</p>
+  <h2>JavaQuest</h2>
+  <p>${javaquestLines}</p>
   <h2>Schwierigkeitsstufen</h2>
   <p>${(() => {
     let countUsersOnlyEasy = 0

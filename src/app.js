@@ -38,6 +38,7 @@ import { setupSurvey } from './server/routes/survey.js'
 import { setupMortalCoil } from './content/mortal-coil.js'
 import { setupPleaseFixMe } from './content/please-fix-me.js'
 import { setupEnough } from './content/enough.js'
+import { setupJavaquest } from './content/javaquest.js'
 import { setupWormsBasic } from './content/worms/worms-basic.js'
 
 import { _deprecated__setupDecodeMe } from './content/decode-me-deprecated.js'
@@ -110,6 +111,7 @@ setupSurvey(App)
 setupMortalCoil(App)
 setupPleaseFixMe(App)
 setupEnough(App)
+setupJavaquest(App)
 setupWWWM(App)
 setupStoryline(App)
 

@@ -103,6 +103,7 @@ export interface App {
     setQuizCompleted(userid: number, quizid: number): Promise<void>
     setDifficulty(userid: number, difficulty: 'easy' | 'hard'): Promise<void>
     setPwCheckCompleted(userid: number): Promise<void>
+    addJavaquestCompleted(userid: number, id: number): Promise<boolean>
   }
   wormsData: {
     getBot(id: number): Promise<WormsBotMeta | null>
@@ -180,6 +181,7 @@ export interface MapMeta {
   quizzesCompleted: number[]
   difficulty: 'easy' | 'hard'
   pwCheckCompleted: boolean
+  javaquestCompleted: number[]
 }
 
 export interface Message {

@@ -49,6 +49,7 @@ export function withMapMeta(App) {
         quizzesCompleted: [],
         difficulty: 'easy',
         pwCheckCompleted: false,
+        javaquestCompleted: [],
       }
 
       const json = JSON.parse(
@@ -87,6 +88,12 @@ export function withMapMeta(App) {
 
       if (json && (json.difficulty === 'easy' || json.difficulty === 'hard')) {
         data.difficulty = json.difficulty
+      }
+
+      if (json && Array.isArray(json.javaquestCompleted)) {
+        data.javaquestCompleted = json.javaquestCompleted.filter(
+          /** @param {number} id */ (id) => Number.isInteger(id)
+        )
       }
 
       // if (json && typeof json.pwCheckCompleted === 'boolean') {
@@ -160,6 +167,21 @@ export function withMapMeta(App) {
       const data = await App.mapMeta.get(userid)
       data.pwCheckCompleted = true
       App.storage.setItem(key(userid), JSON.stringify(data))
+    },
+
+    async addJavaquestCompleted(userid, id) {
+      const data = await App.mapMeta.get(userid)
+      const completed = new Set(data.javaquestCompleted)
+
+      if (!Number.isInteger(id) || id <= 0 || completed.has(id)) {
+        return false
+      }
+
+      completed.add(id)
+      data.javaquestCompleted = [...completed]
+      await App.storage.setItem(key(userid), JSON.stringify(data))
+
+      return true
     },
   }
 }

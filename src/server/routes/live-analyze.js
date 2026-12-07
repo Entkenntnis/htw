@@ -3,7 +3,10 @@ import { renderPage } from '../../helper/render-page.js'
 import { resolveFromDate } from '../../helper/date-range.js'
 import escapeHTML from 'escape-html'
 import { experimentDefs } from '../../data/experiments.js'
-import { javaquestLevelsById } from '../../data/javaquest-chapters.js'
+import {
+  javaquestLevelsById,
+  javaquestOrderedIds,
+} from '../../data/javaquest-chapters.js'
 
 /**
  * @param {import("../../data/types.js").App} App
@@ -423,9 +426,17 @@ export function setupLiveAnalyze(App) {
       ])
     )
 
+    const javaquestOrder = new Map(
+      javaquestOrderedIds.map((id, index) => [id, index])
+    )
+
     const javaquestIds = [
       ...new Set([...solveById.keys(), ...javaquestAttemptData.keys()]),
-    ].sort((a, b) => a - b)
+    ].sort((a, b) => {
+      const posA = javaquestOrder.get(a) ?? Number.MAX_SAFE_INTEGER
+      const posB = javaquestOrder.get(b) ?? Number.MAX_SAFE_INTEGER
+      return posA - posB || a - b
+    })
 
     const javaquestLines =
       javaquestIds.length > 0

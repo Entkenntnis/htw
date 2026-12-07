@@ -127,3 +127,12 @@ javaquestChapters.forEach((chapter, chapterIndex) => {
     })
   })
 })
+
+/**
+ * Alle Aufgaben-IDs in didaktischer Reihenfolge:
+ * Kapitel für Kapitel, innerhalb des Kapitels nach Position.
+ * @type {number[]}
+ */
+export const javaquestOrderedIds = javaquestChapters.flatMap((chapter) =>
+  chapter.tasks.map((task) => task.id)
+)

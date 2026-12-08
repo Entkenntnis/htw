@@ -111,7 +111,12 @@ $(document).ready(function () {
   $('#coilcontinue').click(async function () {
     try {
       const res = await fetch(
-        `/mortal-coil/submit?level=${level}&x=${start.x}&y=${start.y}&path=${path}&token=${token}`
+        `/mortal-coil/submit?level=${level}&x=${start.x}&y=${start.y}&token=${token}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: path,
+        }
       )
       const text = await res.text()
       if (text == 'ok') {

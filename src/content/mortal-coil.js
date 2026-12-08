@@ -1,3 +1,4 @@
+import bodyParser from 'body-parser'
 import { Sequelize, Op } from 'sequelize'
 import { capitalizeFirstLetter, generateToken } from '../helper/helper.js'
 import { renderPage } from '../helper/render-page.js'
@@ -11,7 +12,11 @@ import {
  * @param {import('../data/types.js').App} App
  */
 export function setupMortalCoil(App) {
-  App.express.get('/mortal-coil/submit', async (req, res) => {
+  /**
+   * @param {import('express').Request} req
+   * @param {import('express').Response} res
+   */
+  async function handleMortalCoilSubmit(req, res) {
     try {
       const level = parseInt(req.query.level?.toString() ?? '-1')
       const token = typeof req.query.token === 'string' ? req.query.token : ''
@@ -54,12 +59,17 @@ export function setupMortalCoil(App) {
         return res.send('cannot submit to this level')
       }
 
+      const path =
+        typeof req.body === 'string'
+          ? req.body
+          : (req.query.path?.toString() ?? '')
+
       const levelData = await loadLevel(level)
       let isCorrect = verifyLevel(
         levelData,
         parseInt(req.query.x?.toString() ?? '-1'),
         parseInt(req.query.y?.toString() ?? '-1'),
-        req.query.path?.toString() ?? ''
+        path
       )
 
       if (isCorrect) {
@@ -74,7 +84,14 @@ export function setupMortalCoil(App) {
     } catch (e) {
       return res.send('internal error')
     }
-  })
+  }
+
+  App.express.get('/mortal-coil/submit', handleMortalCoilSubmit)
+  App.express.post(
+    '/mortal-coil/submit',
+    bodyParser.text({ type: 'text/plain', limit: '4mb' }),
+    handleMortalCoilSubmit
+  )
 
   App.express.get('/mortal-coil', async (req, res) => {
     if (!req.user || !req.user.id) {
@@ -408,7 +425,8 @@ function verifyLevel(levelData, x, y, path) {
   visited[start] = 1
 
   const cur = { x, y }
-  for (const char of [...path]) {
+  for (let p = 0; p < path.length; p++) {
+    const char = path[p]
     if (char == 'U') {
       move(0, -1)
     } else if (char == 'D') {

@@ -1,13 +1,12 @@
-import fs from 'node:fs'
 import { Sequelize, Op } from 'sequelize'
 import { capitalizeFirstLetter, generateToken } from '../helper/helper.js'
 import { renderPage } from '../helper/render-page.js'
-
-const maxLevel = 300
-
-const levels = JSON.parse(
-  fs.readFileSync('./src/content/mortal-coil-levels.json', 'utf-8')
-)
+import {
+  isWallAt,
+  loadLevel,
+  maxLevel,
+  packedToBoardStr,
+} from './mortal-coil-store.js'
 /**
  * @param {import('../data/types.js').App} App
  */
@@ -55,8 +54,9 @@ export function setupMortalCoil(App) {
         return res.send('cannot submit to this level')
       }
 
+      const levelData = await loadLevel(level)
       let isCorrect = verifyLevel(
-        level,
+        levelData,
         parseInt(req.query.x?.toString() ?? '-1'),
         parseInt(req.query.y?.toString() ?? '-1'),
         req.query.path?.toString() ?? ''
@@ -130,7 +130,12 @@ export function setupMortalCoil(App) {
 
     const strings = req.lng == 'de' ? stringsDe : stringsEn
 
-    const levelData = levels[level]
+    const levelData = await loadLevel(level)
+    const boardStr = packedToBoardStr(
+      levelData.packed,
+      levelData.width,
+      levelData.height
+    )
 
     renderPage(App, req, res, {
       page: 'mortal-coil',
@@ -157,9 +162,7 @@ export function setupMortalCoil(App) {
           req.user.id
         )}"; var level = ${level}; var width = ${
           levelData.width
-        }; var height = ${levelData.height}; var boardStr = "${
-          levelData.boardStr
-        }"; var lng = "${req.lng}"</script>
+        }; var height = ${levelData.height}; var boardStr = "${boardStr}"; var lng = "${req.lng}"</script>
 
         <div id="coilframe">
             <button id="coilrestart" class="btn btn-sm btn-primary">
@@ -384,32 +387,25 @@ export function setupMortalCoil(App) {
 }
 
 /**
- * @param {number} level
+ * @param {import('../data/types.js').MortalCoilLevelData} levelData
  * @param {number} x
  * @param {number} y
  * @param {string} path
  */
-function verifyLevel(level, x, y, path) {
-  const { height, width, boardStr } = levels[level]
+function verifyLevel(levelData, x, y, path) {
+  const { width, height, packed } = levelData
+  const cells = width * height
+  const visited = new Uint8Array(cells)
 
   if (isNaN(x) || isNaN(y) || x < 0 || y < 0 || x >= width || y >= height) {
     return false
   }
 
-  const board = new Array(height)
-  for (let row = 0; row < height; ++row) {
-    board[row] = new Array(width)
-    for (let col = 0; col < width; ++col) {
-      let isWall = boardStr.charAt(row * width + col) === 'X'
-      board[row][col] = { wall: isWall, visited: isWall }
-    }
-  }
-
-  if (board[y][x].visited) {
+  const start = y * width + x
+  if (isWallAt(packed, start)) {
     return false
-  } else {
-    board[y][x].visited = true
   }
+  visited[start] = 1
 
   const cur = { x, y }
   for (const char of [...path]) {
@@ -434,22 +430,23 @@ function verifyLevel(level, x, y, path) {
     let x = cur.x + dx
     let y = cur.y + dy
 
-    while (board[y] && board[y][x] && !board[y][x].visited) {
+    while (x >= 0 && x < width && y >= 0 && y < height) {
+      const i = y * width + x
+      if (visited[i] || isWallAt(packed, i)) {
+        break
+      }
       cur.x = x
       cur.y = y
-      board[y][x].visited = true
+      visited[i] = 1
       x += dx
       y += dy
     }
   }
 
-  let unvisited = 0
-  for (let row = 0; row < height; ++row) {
-    for (let col = 0; col < width; ++col) {
-      if (!board[row][col].visited) {
-        unvisited++
-      }
+  for (let i = 0; i < cells; i++) {
+    if (!visited[i] && !isWallAt(packed, i)) {
+      return false
     }
   }
-  return unvisited == 0
+  return true
 }

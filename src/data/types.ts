@@ -501,6 +501,19 @@ export interface ExperimentResult {
   nSolversTrial: number
 }
 
+export interface MortalCoilLevelMeta {
+  width: number
+  height: number
+  offset: number
+  length: number
+}
+
+export interface MortalCoilLevelData {
+  width: number
+  height: number
+  packed: Buffer
+}
+
 export interface WormsBotMeta {
   readonly id: number
   readonly name: string

@@ -1,4 +1,30 @@
 $(document).ready(function () {
+  var cellCount = width * height
+
+  if (cellCount > 50000) {
+    var proceed = window.confirm(
+      lng == 'de'
+        ? `Dieses Level hat ${cellCount.toLocaleString(
+            'de-DE'
+          )} Felder. Das Laden kann sehr lange dauern oder den Browser überlasten. Trotzdem laden?`
+        : `This level has ${cellCount.toLocaleString(
+            'en-US'
+          )} cells. Loading may be very slow or crash your browser. Load anyway?`
+    )
+
+    if (!proceed) {
+      $('#coilrestart, #coilundo, #coilcontinue, #zoom-controls').hide()
+      $('#coilgame').html(
+        '<p style="padding:16px;color:gray;">' +
+          (lng == 'de'
+            ? 'Level nicht geladen. Du kannst das Level trotzdem über die Endpunkte lösen.'
+            : 'Level not loaded. You can still solve this level via the endpoints.') +
+          '</p>'
+      )
+      return
+    }
+  }
+
   var coilParent = $('#coilgame_inner')
   var aspect = width / height
   const statusMessage = $('#status_message')

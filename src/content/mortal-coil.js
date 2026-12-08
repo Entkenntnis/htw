@@ -216,7 +216,7 @@ export function setupMortalCoil(App) {
         </script>
 
         <script src="/jquery-3.6.0.js"></script>
-        <script src="/mortal-coil/coil.js"></script>
+        <script src="/mortal-coil/coil.js?v=2"></script>
 
         <link rel="stylesheet" href="/mortal-coil/coil.css" />
       `,

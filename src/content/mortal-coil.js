@@ -1,4 +1,5 @@
 import bodyParser from 'body-parser'
+import escapeHTML from 'escape-html'
 import { Sequelize, Op } from 'sequelize'
 import { capitalizeFirstLetter, generateToken } from '../helper/helper.js'
 import { renderPage } from '../helper/render-page.js'
@@ -356,6 +357,36 @@ export function setupMortalCoil(App) {
       return res
     }, /** @type {{[key: number]: string}} */ ({}))
 
+    const leaderboardCandidates =
+      /** @type {import('../data/types.js').KVPairModel[]} */ (
+        await App.db.models.KVPair.findAll({
+          where: { key: { [Op.like]: 'mortalcoil_%' } },
+          raw: true,
+        })
+      )
+        .map((entry) => ({
+          userId: parseInt(entry.key.split('_')[1]),
+          level: parseInt(entry.value),
+          updatedAt: new Date(entry.updatedAt).getTime(),
+        }))
+        .filter((entry) => !isNaN(entry.userId) && !isNaN(entry.level))
+        .sort((a, b) => b.level - a.level || a.updatedAt - b.updatedAt)
+        .slice(0, 50)
+
+    const leaderboardUserNames = await App.db.models.User.findAll({
+      where: { id: leaderboardCandidates.map((entry) => entry.userId) },
+      raw: true,
+    })
+
+    const leaderboardNameIndex = leaderboardUserNames.reduce((res, obj) => {
+      res[obj.id] = obj.name
+      return res
+    }, /** @type {{[key: number]: string}} */ ({}))
+
+    const leaderboard = leaderboardCandidates
+      .filter((entry) => leaderboardNameIndex[entry.userId])
+      .slice(0, 15)
+
     const stringsDe = {
       statistics: 'Statistik',
       back: 'zurück',
@@ -363,6 +394,8 @@ export function setupMortalCoil(App) {
       dataRange: 'Daten ab',
       lastSolved: 'Zuletzt erreicht',
       by: 'von',
+      leaderboard: 'Bestenliste',
+      level: 'Level',
     }
 
     const stringsEn = {
@@ -372,6 +405,8 @@ export function setupMortalCoil(App) {
       dataRange: 'Data from',
       lastSolved: 'Last reached',
       by: 'by',
+      leaderboard: 'Leaderboard',
+      level: 'Level',
     }
 
     const strings = req.lng == 'de' ? stringsDe : stringsEn
@@ -396,6 +431,20 @@ export function setupMortalCoil(App) {
             })
             .join(' ')}
         </ul>
+
+        <div style="height:32px"></div>
+
+        <h4>${strings.leaderboard}</h4>
+
+        <ol>
+          ${leaderboard
+            .map((entry) => {
+              return `<li>${escapeHTML(
+                leaderboardNameIndex[entry.userId]
+              )} (${strings.level} ${entry.level})</li>`
+            })
+            .join('')}
+        </ol>
 
         <div style="height:32px"></div>
 

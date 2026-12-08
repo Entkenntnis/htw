@@ -93,6 +93,59 @@ export function setupMortalCoil(App) {
     handleMortalCoilSubmit
   )
 
+  App.express.get('/mortal-coil/get', async (req, res) => {
+    try {
+      const level = parseInt(req.query.level?.toString() ?? '')
+      const token = typeof req.query.token === 'string' ? req.query.token : ''
+
+      if (!token) {
+        return res.status(400).json({ error: 'token is missing' })
+      }
+      if (isNaN(level)) {
+        return res.status(400).json({ error: 'level is missing' })
+      }
+      if (level < 0) {
+        return res.status(400).json({ error: 'there are no negative levels' })
+      }
+      if (level >= maxLevel) {
+        return res.status(400).json({ error: 'level not available' })
+      }
+      const userid = parseInt(token.split('-')[0])
+      if (isNaN(userid) || userid < 0) {
+        return res.status(400).json({ error: 'malformed token' })
+      }
+      const expectedToken = generateToken(userid)
+      if (token !== expectedToken) {
+        return res.status(403).json({ error: 'invalid token' })
+      }
+
+      const storageKey = `mortalcoil_${userid}`
+      const fromDB = parseInt((await App.storage.getItem(storageKey)) ?? 'xxx')
+      const playerLevel = isNaN(fromDB) ? 0 : Math.min(maxLevel - 1, fromDB)
+
+      if (level > playerLevel) {
+        return res.status(403).json({ error: 'level not unlocked yet' })
+      }
+
+      const levelData = await loadLevel(level)
+      const board = packedToBoardStr(
+        levelData.packed,
+        levelData.width,
+        levelData.height
+      )
+
+      res.set('Cache-Control', 'no-store')
+      res.json({
+        level,
+        width: levelData.width,
+        height: levelData.height,
+        board,
+      })
+    } catch (e) {
+      return res.status(500).json({ error: 'internal error' })
+    }
+  })
+
   App.express.get('/mortal-coil', async (req, res) => {
     if (!req.user || !req.user.id) {
       return res.redirect('/')
@@ -174,6 +227,15 @@ export function setupMortalCoil(App) {
         `
             : ''
         }
+
+        <!--
+          Bot access:
+          GET /mortal-coil/get?level=<level>&token=<token>
+            -> {"level":N,"width":W,"height":H,"board":"X..X..."}
+            board is row-major; 'X' = wall, '.' = empty.
+          Solve, then POST /mortal-coil/submit?level=<level>&x=<startX>&y=<startY>&token=<token>
+            with moves as the text body (U/D/L/R). Each move slides until it hits a wall.
+        -->
 
         <script>var maxLevel = ${maxLevel};var token = "${generateToken(
           req.user.id

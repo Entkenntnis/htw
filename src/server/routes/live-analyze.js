@@ -454,7 +454,7 @@ export function setupLiveAnalyze(App) {
                   : 100
 
               const label = meta
-                ? `${meta.chapter}.${meta.position} ${meta.title} (${id})`
+                ? `${meta.chapter}.${meta.position} ${meta.title} (${participants.size})`
                 : `Aufgabe ${id}`
 
               return `<span title="${

@@ -314,14 +314,14 @@ export function setupMortalCoil(App) {
       raw: true,
     })
 
-    const levels = allUsers.map((entry) => {
-      return parseInt(entry.value)
-    })
+    const levels = allUsers
+      .map((entry) => parseInt(entry.value) - 1)
+      .filter((level) => !isNaN(level) && level >= 0 && level < maxLevel)
 
     /** @type {{[key: number]: number}} */
     const count = {}
 
-    for (let i = 1; i <= maxLevel; i++) {
+    for (let i = 0; i < maxLevel; i++) {
       count[i] = 0
     }
 
@@ -330,21 +330,36 @@ export function setupMortalCoil(App) {
     const entries = Object.entries(count)
 
     const lastActive =
-      /** @type {(import('../data/types.js').KVPairModel & {id?: number})[]} */ (
-        await App.db.models.KVPair.findAll({
-          where: { key: { [Op.like]: 'mortalcoil_%' } },
-          order: [['updatedAt', 'DESC']],
-          limit: 10,
-          raw: true,
-        })
+      /** @type {(import('../data/types.js').KVPairModel & {id?: number, solvedLevel?: number})[]} */ (
+        (
+          await App.db.models.KVPair.findAll({
+            where: { key: { [Op.like]: 'mortalcoil_%' } },
+            order: [['updatedAt', 'DESC']],
+            limit: 20,
+            raw: true,
+          })
+        )
+          .map((entry) => ({
+            ...entry,
+            id: parseInt(entry.key.split('_')[1]),
+            solvedLevel: parseInt(entry.value) - 1,
+          }))
+          .filter(
+            (entry) =>
+              !isNaN(entry.id ?? NaN) &&
+              !isNaN(entry.solvedLevel ?? NaN) &&
+              (entry.solvedLevel ?? -1) >= 0
+          )
+          .slice(0, 10)
       )
 
     /** @type {number[]} */
     const userIds = []
 
     lastActive.forEach((entry) => {
-      entry.id = parseInt(entry.key.split('_')[1])
-      userIds.push(entry.id)
+      if (entry.id !== undefined) {
+        userIds.push(entry.id)
+      }
     })
 
     const userNames = await App.db.models.User.findAll({
@@ -366,10 +381,10 @@ export function setupMortalCoil(App) {
       )
         .map((entry) => ({
           userId: parseInt(entry.key.split('_')[1]),
-          level: parseInt(entry.value),
+          level: parseInt(entry.value) - 1,
           updatedAt: new Date(entry.updatedAt).getTime(),
         }))
-        .filter((entry) => !isNaN(entry.userId) && !isNaN(entry.level))
+        .filter((entry) => !isNaN(entry.userId) && entry.level >= 0)
         .sort((a, b) => b.level - a.level || a.updatedAt - b.updatedAt)
         .slice(0, 50)
 
@@ -392,7 +407,7 @@ export function setupMortalCoil(App) {
       back: 'zurück',
       label: 'Anzahl',
       dataRange: 'Daten ab',
-      lastSolved: 'Zuletzt erreicht',
+      lastSolved: 'Zuletzt gelöst',
       by: 'von',
       leaderboard: 'Bestenliste',
       level: 'Level',
@@ -403,7 +418,7 @@ export function setupMortalCoil(App) {
       back: 'back',
       label: 'Count',
       dataRange: 'Data from',
-      lastSolved: 'Last reached',
+      lastSolved: 'Last solved',
       by: 'by',
       leaderboard: 'Leaderboard',
       level: 'Level',
@@ -423,7 +438,7 @@ export function setupMortalCoil(App) {
         <ul>
           ${lastActive
             .map((entry) => {
-              return `<li>Level ${entry.value} ${strings.by} ${
+              return `<li>Level ${entry.solvedLevel} ${strings.by} ${
                 userNameIndex[entry.id ?? 0]
               } ${App.moment(new Date(entry.updatedAt))
                 .locale(req.lng)

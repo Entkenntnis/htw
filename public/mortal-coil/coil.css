@@ -25,13 +25,9 @@
   left: 30px;
   bottom: 30px;
 }
-#coilgame_inner {
-  display: grid;
-  justify-content: center;
-
-  /*grid-template-columns: repeat(4, 1fr);
-      width: 510px;
-      height: 100%; */
+#coilcanvas {
+  display: block;
+  touch-action: none;
 }
 
 #coilcontinue {
@@ -49,34 +45,4 @@
   position: absolute;
   left: 140px;
   top: 13px;
-}
-
-.cell {
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: contain;
-}
-
-.empty {
-  background-image: url('empty.svg');
-}
-.blocked {
-  background-image: url('blocked.svg');
-}
-.blockedHit {
-  background-image: url('blocked_hit.svg');
-}
-.visited {
-  background-image: url('visited.svg'), url('empty.svg');
-}
-.preview {
-  background-image: url('preview.svg'), url('empty.svg');
-}
-.preview-not-history {
-  background-image: url('preview-not-history.svg'), url('empty.svg');
-}
-
-.player {
-  background-image: url('player.svg'), url('visited.svg'), url('empty.svg');
-  background-size: 60%, 100%, 100%;
 }

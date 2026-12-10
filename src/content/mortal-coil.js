@@ -202,11 +202,6 @@ export function setupMortalCoil(App) {
     const strings = req.lng == 'de' ? stringsDe : stringsEn
 
     const levelData = await loadLevel(level)
-    const boardStr = packedToBoardStr(
-      levelData.packed,
-      levelData.width,
-      levelData.height
-    )
 
     renderPage(App, req, res, {
       page: 'mortal-coil',
@@ -242,7 +237,9 @@ export function setupMortalCoil(App) {
           req.user.id
         )}"; var level = ${level}; var width = ${
           levelData.width
-        }; var height = ${levelData.height}; var boardStr = "${boardStr}"; var lng = "${req.lng}"</script>
+        }; var height = ${levelData.height}; var boardPacked = "${levelData.packed.toString(
+          'base64'
+        )}"; var lng = "${req.lng}"</script>
 
         <div id="coilframe">
             <button id="coilrestart" class="btn btn-sm btn-primary">
@@ -252,7 +249,7 @@ export function setupMortalCoil(App) {
               ${strings.undo}
             </button>
             <div id="coilgame" style="overflow: hidden;">
-              <div id="coilgame_inner" style="transform-origin: top left;"></div>
+              <canvas id="coilcanvas"></canvas>
             </div>
             <button id="coilcontinue"
               class="btn btn-success">
@@ -295,10 +292,8 @@ export function setupMortalCoil(App) {
           })
         </script>
 
-        <script src="/jquery-3.6.0.js"></script>
-        <script src="/mortal-coil/coil.js?v=2"></script>
-
-        <link rel="stylesheet" href="/mortal-coil/coil.css" />
+        <link rel="stylesheet" href="/mortal-coil/coil.css?v=3" />
+        <script src="/mortal-coil/coil.js?v=3"></script>
       `,
     })
   })

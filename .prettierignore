@@ -9,6 +9,7 @@ public/**/*.js
 !public/chals/chal51_2.js
 !public/chals/chal31.js
 !public/htw.js
+!public/mortal-coil/coil.js
 !public/quiz/*.js
 
 public/chals/archive/**/*.html

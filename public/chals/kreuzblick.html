@@ -1,565 +1,1360 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
 <meta charset="UTF-8">
-<title>Kreuzblick — find the missing dot</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kreuzblick</title>
+<link rel="stylesheet" href="../fonts/font.css">
 <style>
   :root {
-    --bg: #f4f3ee;
-    --panel: #ffffff;
-    --border: #e2e0d8;
-    --border-strong: #c9c6ba;
-    --text-primary: #23221e;
-    --text-secondary: #6b6a63;
-    --text-muted: #9a988e;
-    --accent: #185fa5;
-    --accent-bg: #e6f1fb;
-    --success: #0f6e56;
-    --success-bg: #e1f5ee;
-    --danger: #993c1d;
-    --danger-bg: #faece7;
-    --radius: 10px;
+    color-scheme: dark;
+    --main-color: #00bc8c;
+    --action: #bd0091;
+    --action-hover: hsl(314, 100%, 43%);
+    --bg: #222;
+    --sheet: #303030;
+    --control: #444;
+    --control-hover: #555;
+    --line: #4a4a4a;
+    --text-primary: #fff;
+    --text-secondary: #c4c4c4;
+    --text-muted: #8a8a8a;
+    --accent: #3498db;
+    --success: #00bc8c;
+    --danger: #f2705f;
+    --disc: #222;
+    --guide: #4a4a4a;
+    --wedge: rgba(52,152,219,0.12);
+    --gap: 12px;
+    --w: 280px;
   }
   * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text-primary);
-    display: flex;
-    justify-content: center;
-    padding: 24px 12px 48px;
+    margin: 0; padding: 28px 16px 56px;
+    font: 16px/1.5 Gudea, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--text-primary);
   }
-  .app { width: 100%; max-width: 760px; }
-  h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
-  .subtitle { font-size: 14px; color: var(--text-secondary); margin: 0 0 20px; line-height: 1.5; }
-  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 16px; }
-  .controls-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
-  .field { display: flex; flex-direction: column; gap: 6px; }
-  .field label { font-size: 12px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
-  select, button { font-family: inherit; font-size: 14px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--panel); padding: 8px 12px; color: var(--text-primary); }
-  select { min-width: 130px; }
-  button.primary { background: var(--text-primary); color: #fff; border-color: var(--text-primary); font-weight: 600; cursor: pointer; }
-  button.primary:hover { opacity: 0.9; }
-  button.secondary { cursor: pointer; }
-  button.secondary:hover { background: #f0efe9; }
+  .app { max-width: 820px; margin: 0 auto; }
+  ::selection { background: var(--main-color); color: #222; }
+  :focus-visible { outline: 2px solid var(--main-color); outline-offset: 2px; }
 
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
-  .stat { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
-  .stat .label { font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
-  .stat .value { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
-
-  .board-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; position: relative; }
-  .boards-row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
-  .board-single { position: relative; width: 320px; max-width: 100%; }
-  .board-single canvas { width: 100%; height: auto; display: block; cursor: crosshair; touch-action: manipulation; border-radius: 6px; }
-  .board-label { text-align: center; font-size: 12px; color: var(--text-muted); margin-top: 6px; }
-
-  .sector-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 14px; }
-  .sector-btn {
-    width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border-strong);
-    background: var(--panel); font-size: 11px; font-weight: 600; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; padding: 0;
+  .wordmark {
+    display: flex; justify-content: center; gap: var(--gap); margin: 12px 0 0;
+    font-size: min(48px, calc(var(--w) * 0.18)); line-height: 1.2; font-weight: 400; color: var(--main-color);
   }
-  .sector-btn:hover { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
-  .sector-row.hidden { display: none; }
+  .wordmark > span { width: var(--w); text-align: center; white-space: nowrap; }
+  .wordmark b { font-weight: inherit; position: relative; left: -0.035em; }
+  .wordmark .near b { left: 0.035em; }
+  .intro { max-width: 34em; margin: 12px auto 0; text-align: center; text-wrap: balance; }
+  hr { border: 0; border-top: 1px solid #3a3939; margin: 24px 0 20px; }
 
-  .overlay {
-    position: absolute; inset: 16px; display: flex; align-items: center; justify-content: center;
-    background: rgba(244,243,238,0.94); border-radius: 6px; flex-direction: column; gap: 12px;
-    text-align: center; padding: 20px; z-index: 5;
+  button { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  .games { display: flex; flex-wrap: wrap; justify-content: center; margin-bottom: 16px; }
+  .games button { border: 0; background: none; padding: 4px 0; color: var(--main-color); }
+  .games button:hover { filter: brightness(120%); }
+  .games button + button::before { content: "•"; display: inline-block; margin: 0 10px; color: #555; }
+  .games button[aria-pressed="true"] { color: var(--text-primary); }
+
+  .board-wrap { background: var(--sheet); border: 1px solid var(--line); border-radius: 16px; padding: 20px 16px; scroll-margin-top: 12px; display: flex; flex-direction: column; }
+  .stage { display: flex; flex-direction: column; align-items: center; }
+  .pair { display: flex; gap: var(--gap); justify-content: center; }
+  .guide { height: 8px; margin-bottom: 12px; }
+  .guide::after { content: ""; display: block; width: 8px; height: 8px; margin: 0 auto; border-radius: 50%; background: var(--text-primary); }
+  .pair.no-guides .guide::after { visibility: hidden; }
+  .side canvas { display: block; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  .playing .side canvas { cursor: crosshair; }
+
+  .answers { display: grid; gap: 6px; justify-content: center; margin-top: 16px; }
+  .answers.hidden { display: none; }
+  .answers.compass { grid-template-columns: repeat(3, 56px); }
+  .answers.digits { grid-template-columns: repeat(5, 56px); }
+  .answers button { height: 50px; padding: 0; border: 0; border-radius: 4px; background: var(--control); font: 600 22px "Segoe UI", Helvetica, Arial, sans-serif; }
+  .answers button:hover { background: var(--control-hover); }
+  .answers button.right { background: var(--success); color: #222; }
+  .answers button.wrong { box-shadow: inset 0 0 0 2px var(--danger); color: var(--danger); }
+  .answers.compass button { font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols", sans-serif; }
+  .answers .spacer { visibility: hidden; }
+
+  .caption { position: relative; min-height: 3em; margin: 14px 0; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .caption p { margin: 0; max-width: 38em; text-wrap: balance; }
+  .caption strong { display: block; font-size: 20px; }
+  .toast {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: var(--sheet); font-size: 20px; font-weight: 700; visibility: hidden;
   }
-  .overlay.hidden { display: none; }
-  .overlay .msg { font-size: 17px; font-weight: 600; }
-  .overlay .sub { font-size: 13px; color: var(--text-secondary); max-width: 380px; }
-  .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
-  .badge.success { background: var(--success-bg); color: var(--success); }
-  .badge.danger { background: var(--danger-bg); color: var(--danger); }
-  .badge.accent { background: var(--accent-bg); color: var(--accent); }
+  .toast.show { visibility: visible; }
+  .toast.success { color: var(--success); }
+  .toast.danger { color: var(--danger); }
+  .toast.accent { color: var(--accent); }
 
-  .history { margin-top: 16px; }
-  .history h2 { font-size: 14px; font-weight: 600; margin: 0 0 8px; color: var(--text-secondary); }
-  .history-list { display: flex; flex-wrap: wrap; gap: 6px; }
-  .history-item { font-size: 12px; padding: 4px 8px; border-radius: 6px; background: var(--panel); border: 1px solid var(--border); font-variant-numeric: tabular-nums; }
-  .history-item.miss { color: var(--danger); border-color: #eecfc0; }
+  .bar { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .bar > * { height: 40px; }
+  .bar button { border: 0; background: var(--control); padding: 0 14px; border-radius: 4px; white-space: nowrap; }
+  .bar button:hover { background: var(--control-hover); }
+  .bar .start { min-width: 130px; background: var(--action); }
+  .bar .start:hover { background: var(--action-hover); }
+  .playing .bar .start { background: var(--control); }
+  .playing .bar .start:hover { background: var(--control-hover); }
+  .bar .hidden, .playing .bar .dd, .bar .status { display: none; }
 
-  .hint { font-size: 12px; color: var(--text-muted); margin-top: 12px; text-align: center; }
+  .score { padding: 18px 0 0; }
+  .score p { margin: 0 0 8px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .rounds { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .rounds li { border-top: 3px solid var(--line); padding-top: 3px; min-height: 28px; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .rounds li.hit { border-color: var(--success); }
+  .rounds li.miss { border-color: var(--danger); color: var(--danger); }
+
+  .more { display: grid; grid-template-columns: 300px 1fr; gap: 24px 56px; margin-top: 36px; }
+  h2 { font-size: 28px; font-weight: 400; line-height: 1.2; margin: 0 0 16px; }
+  .field { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); }
+  .reset { border: 0; border-top: 1px solid var(--line); width: 100%; text-align: left; background: none; padding: 9px 0; color: var(--main-color); }
+  .reset:hover { filter: brightness(120%); }
+  .howto ol { margin: 0; padding-left: 1.3em; max-width: 60ch; }
+  .howto li { margin-bottom: 8px; }
+  .rotate-hint { display: none; }
+
+  select { display: none; }
+  .dd { position: relative; }
+  .dd button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; height: 100%; white-space: nowrap; }
+  .dd button::after {
+    content: ""; flex: none; width: 7px; height: 7px; margin-top: -4px;
+    border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg);
+  }
+  .dd button[aria-expanded="true"]::after { margin-top: 4px; transform: rotate(225deg); }
+  .dd ul {
+    position: absolute; top: calc(100% + 4px); left: 0; z-index: 20; min-width: 100%; margin: 0; padding: 4px 0; list-style: none;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+  }
+  .dd ul[hidden] { display: none; }
+  .dd.up ul { top: auto; bottom: calc(100% + 4px); }
+  .dd li { padding: 7px 16px; text-align: left; white-space: nowrap; cursor: pointer; }
+  .dd li.active { background: var(--control); }
+  .dd li[aria-selected="true"] { color: var(--main-color); }
+  .bar .dd { min-width: 132px; }
+  .field .dd button { border: 0; background: none; padding: 7px 4px 7px 0; }
+  .field .dd button:hover, .field .dd button[aria-expanded="true"] { color: var(--main-color); }
+  .field .dd ul { left: auto; right: 0; min-width: 120px; }
+
+  .board-wrap.focus {
+    position: fixed; inset: 0; z-index: 50; border: 0; border-radius: 0;
+    padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+  .focus .bar { order: -1; justify-content: flex-end; }
+  .focus .bar > * { height: 38px; }
+  .focus .bar .start { min-width: 0; }
+  .focus .bar .status { display: flex; align-items: center; margin-right: auto; font-variant-numeric: tabular-nums; }
+  .focus .stage { flex: 1; min-height: 0; justify-content: center; gap: 14px; }
+  .focus .answers { margin-top: 0; }
+  .focus .caption { margin: 4px 0; min-height: 1.6em; }
+  @media (orientation: landscape) {
+    .focus .stage { flex-direction: row; }
+    .focus .answers.compass { grid-template-columns: repeat(3, 48px); }
+    .focus .answers.digits { grid-template-columns: repeat(2, 48px); }
+    .focus .answers button { height: 44px; }
+  }
+  @media (max-height: 500px) {
+    .focus .caption strong { display: inline; font-size: inherit; }
+    .focus .toast { font-size: 16px; }
+  }
+  @media (orientation: portrait) and (pointer: coarse) {
+    .focus .rotate-hint { display: block; text-align: center; font-size: 14px; color: var(--text-secondary); margin: 0 0 8px; }
+  }
+  @media (max-width: 640px) {
+    :root { --gap: 8px; }
+    body { padding-top: 20px; }
+    .games button { padding: 8px 0; font-size: 14px; }
+    .games button + button::before { margin: 0 6px; }
+    .focus:not(.playing) .bar .status { display: none; }
+    .board-wrap:not(.focus) { margin: 0 -16px; padding: 16px; border-width: 1px 0; border-radius: 0; }
+    .bar .start { flex: 1; min-width: 0; }
+    .focus .bar .start { flex: none; }
+    .bar button { padding: 0 10px; }
+    .rounds { grid-template-columns: repeat(5, 1fr); }
+    .more { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 379px) {
+    .games { column-gap: 20px; }
+    .games button { font-size: 16px; }
+    .games button + button::before { content: none; }
+  }
 </style>
 </head>
 <body>
 <div class="app">
-  <h1>Kreuzblick — find the missing dot</h1>
-  <p class="subtitle">Two identical colored dot-wheels, except one dot is missing from one side. Cross-view mode only reveals a 1/16 wedge of both wheels at a time as it sweeps around — compare the two sides as they spin. Instant mode reveals both wheels immediately.</p>
+  <h1 class="wordmark" id="wordmark" aria-label="Kreuzblick"><span aria-hidden="true">Kreuz<b>blick</b></span><span aria-hidden="true">Kreuz<b>blick</b></span></h1>
+  <p class="intro" id="intro"></p>
+  <hr>
 
-  <div class="panel">
-    <div class="controls-row">
-      <div class="field">
-        <label for="mode">Mode</label>
-        <select id="mode">
-          <option value="crossview" selected>Cross-view (sweep)</option>
-          <option value="instant">Instant view</option>
-        </select>
+  <div class="games" id="games" role="group" aria-label="Spiel"></div>
+  <div class="board-wrap" id="boardWrap">
+    <div class="stage" id="stage">
+      <div class="pair" id="pair">
+        <div class="side"><div class="guide"></div><canvas id="c0"></canvas></div>
+        <div class="side"><div class="guide"></div><canvas id="c1"></canvas></div>
       </div>
+      <div class="answers hidden" id="answers"></div>
+    </div>
+    <div class="caption" aria-live="polite">
+      <p id="hint"></p>
+      <div class="toast" id="toast"></div>
+    </div>
+    <p class="rotate-hint">Dreh dein Handy quer, dann werden die Bilder größer.</p>
+    <div class="bar">
+      <span class="status" id="focusStatus"></span>
+      <select id="level" aria-label="Level">
+        <option value="learner">Einsteiger</option>
+        <option value="easy">Leicht</option>
+        <option value="medium" selected>Mittel</option>
+        <option value="hard">Schwer</option>
+        <option value="expert">Experte</option>
+      </select>
+      <button class="start" id="startBtn">Start</button>
+      <button class="hidden" id="showBtn">Auflösen</button>
+      <button id="fsBtn">Vollbild</button>
+    </div>
+  </div>
+
+  <div class="score">
+    <p id="stats"></p>
+    <ol class="rounds" id="historyList"></ol>
+  </div>
+
+  <div class="more">
+    <section>
+      <h2>Einstellungen</h2>
       <div class="field">
-        <label for="difficulty">Density</label>
-        <select id="difficulty">
-          <option value="easy">Easy</option>
-          <option value="medium" selected>Medium</option>
-          <option value="hard">Hard</option>
-          <option value="expert">Expert</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="boardSize">Board size</label>
-        <select id="boardSize">
-          <option value="small">Small</option>
-          <option value="medium" selected>Medium</option>
-          <option value="large">Large</option>
-        </select>
-      </div>
-      <div class="field" id="speedField">
-        <label for="speed">Sweep speed</label>
-        <select id="speed">
-          <option value="0.6">Slow</option>
-          <option value="1.1" selected>Medium</option>
-          <option value="1.8">Fast</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="rounds">Rounds</label>
+        <label for="rounds">Runden</label>
         <select id="rounds">
           <option value="5">5</option>
           <option value="10" selected>10</option>
           <option value="20">20</option>
         </select>
       </div>
-      <button class="primary" id="startBtn">Start training</button>
-      <button class="secondary" id="resetBtn">Reset stats</button>
-    </div>
-  </div>
-
-  <div class="stats">
-    <div class="stat"><div class="label">Round</div><div class="value" id="roundStat">0 / 0</div></div>
-    <div class="stat"><div class="label">Last time</div><div class="value" id="lastStat">–</div></div>
-    <div class="stat"><div class="label">Best time</div><div class="value" id="bestStat">–</div></div>
-    <div class="stat"><div class="label">Accuracy</div><div class="value" id="accStat">–</div></div>
-  </div>
-
-  <div class="board-wrap">
-    <div class="boards-row">
-      <div class="board-single">
-        <canvas id="boardA" width="300" height="300"></canvas>
-        <div class="board-label">Left</div>
+      <div class="field">
+        <label for="relaxed">Bei einem Fehler</label>
+        <select id="relaxed">
+          <option value="0" selected>Nächste Runde</option>
+          <option value="1">Weiter versuchen</option>
+        </select>
       </div>
-      <div class="board-single">
-        <canvas id="boardB" width="300" height="300"></canvas>
-        <div class="board-label">Right (missing dot appears here)</div>
+      <div id="gameOpts"></div>
+      <div class="field">
+        <label for="view">Blicktechnik</label>
+        <select id="view">
+          <option value="cross" selected>Schielen</option>
+          <option value="parallel">Parallelblick</option>
+        </select>
       </div>
-    </div>
-    <div class="sector-row hidden" id="sectorRow"></div>
-    <div class="overlay" id="overlay">
-      <span class="badge accent">Ready</span>
-      <div class="msg">Pick a mode and press start</div>
-      <div class="sub">Cross-view: watch the sweep on both wheels and call the sector where they differ. Instant: click the missing dot as fast as you can.</div>
-    </div>
-  </div>
-  <p class="hint" id="hint"></p>
-
-  <div class="history">
-    <h2>Round history</h2>
-    <div class="history-list" id="historyList"></div>
+      <div class="field">
+        <label for="size">Bildgröße</label>
+        <select id="size">
+          <option value="small">Klein</option>
+          <option value="fit" selected>Normal</option>
+          <option value="large">Groß</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="guides">Hilfspunkte</label>
+        <select id="guides">
+          <option value="1" selected>Anzeigen</option>
+          <option value="0">Ausblenden</option>
+        </select>
+      </div>
+      <button class="reset" id="resetBtn">Bestwerte zurücksetzen</button>
+    </section>
+    <section class="howto">
+      <h2>So geht der Kreuzblick</h2>
+      <ol>
+        <li>Setz dich in normalem Leseabstand vor den Bildschirm. Mit kleinen Bildern ist der Einstieg leichter.</li>
+        <li>Halte eine Fingerspitze zwischen deine Augen und den Bildschirm und schau auf den Finger. Dahinter wandern die beiden Bilder aufeinander zu. Bewege den Finger vor und zurück, bis du über den Bildern <b>drei</b> Punkte siehst und der mittlere kräftig ist.</li>
+        <li>Nimm den Finger weg und schau weiter auf das mittlere Bild. Es dauert ein paar Sekunden, bis es scharf wird.</li>
+        <li>Was im mittleren Bild fehlt oder eine andere Farbe hat, flimmert. Was seitlich verschoben ist, schwebt vor dem Rest oder liegt dahinter.</li>
+        <li>Fang mit <b>Versteckte Form</b> oder <b>Ausreißer</b> auf der Stufe Einsteiger an. Wenn es dir leichter fällt, durch den Bildschirm hindurchzuschauen, stell die Blicktechnik auf <b>Parallelblick</b>.</li>
+      </ol>
+    </section>
   </div>
 </div>
 
 <script>
 (function() {
-  const canvasA = document.getElementById('boardA');
-  const canvasB = document.getElementById('boardB');
-  const ctxA = canvasA.getContext('2d');
-  const ctxB = canvasB.getContext('2d');
-  const overlay = document.getElementById('overlay');
-  const sectorRow = document.getElementById('sectorRow');
-  const startBtn = document.getElementById('startBtn');
-  const resetBtn = document.getElementById('resetBtn');
-  const modeSel = document.getElementById('mode');
-  const difficultySel = document.getElementById('difficulty');
-  const speedSel = document.getElementById('speed');
-  const speedField = document.getElementById('speedField');
-  const boardSizeSel = document.getElementById('boardSize');
-  const roundsSel = document.getElementById('rounds');
-  const roundStat = document.getElementById('roundStat');
-  const lastStat = document.getElementById('lastStat');
-  const bestStat = document.getElementById('bestStat');
-  const accStat = document.getElementById('accStat');
-  const historyList = document.getElementById('historyList');
-  const hint = document.getElementById('hint');
-
-  const NUM_SECTORS = 16;
-  const REF_R = 130;
-  let CX = 150, CY = 150, R = 130, DOT_R = 4.2;
-
-  const BOARD_SIZES = {
-    small:  { size: 220, R: 88,  dotR: 3.2 },
-    medium: { size: 300, R: 122, dotR: 4.0 },
-    large:  { size: 400, R: 165, dotR: 5.0 }
-  };
-
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const TAU = Math.PI * 2;
+  const STORE_KEY = 'kreuzblick.v3';
+  const LEVELS = ['learner', 'easy', 'medium', 'hard', 'expert'];
+  const LEVEL_LABEL = { learner: 'Einsteiger', easy: 'Leicht', medium: 'Mittel', hard: 'Schwer', expert: 'Experte' };
   const PALETTE = ['#7F77DD', '#1D9E75', '#D85A30', '#D4537E', '#378ADD', '#639922', '#BA7517', '#E24B4A'];
+  const COARSE = window.matchMedia('(pointer: coarse)').matches;
 
-  const DIFFICULTIES = {
-    easy:   { rings: 3, perCell: 2, minDist: 17 },
-    medium: { rings: 4, perCell: 2, minDist: 14 },
-    hard:   { rings: 5, perCell: 2, minDist: 11 },
-    expert: { rings: 6, perCell: 2, minDist: 9 }
-  };
+  // A +x shift in image 'R' means nearer; parallel viewing swaps which canvas shows 'R'.
 
-  function applyBoardSize() {
-    const cfg = BOARD_SIZES[boardSizeSel.value];
-    canvasA.width = cfg.size; canvasA.height = cfg.size;
-    canvasB.width = cfg.size; canvasB.height = cfg.size;
-    CX = cfg.size / 2; CY = cfg.size / 2; R = cfg.R; DOT_R = cfg.dotR;
-    clearBoth();
-    drawGuides(ctxA);
-    drawGuides(ctxB);
-  }
-
-  let state = {
-    running: false,
-    mode: 'crossview',
-    phase: 'idle',
-    roundIndex: 0,
-    totalRounds: 10,
-    dots: [],
-    missingDot: null,
-    missingSide: 'A',
-    angleOffset: 0,
-    lastTime: 0,
-    sweepStart: 0,
-    sectorCallMs: null,
-    sectorGuess: null,
-    revealStart: 0,
-    results: []
-  };
-
-  function fmt(ms) { return (ms / 1000).toFixed(2) + 's'; }
-  function sectorAngleWidth() { return (2 * Math.PI) / NUM_SECTORS; }
-
-  function buildSectorButtons() {
-    sectorRow.innerHTML = '';
-    for (let s = 0; s < NUM_SECTORS; s++) {
-      const btn = document.createElement('button');
-      btn.className = 'sector-btn';
-      btn.textContent = s + 1;
-      btn.dataset.sector = s;
-      btn.addEventListener('click', () => onSectorCall(s));
-      sectorRow.appendChild(btn);
+  let C = {};
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    for (const k of ['disc', 'guide', 'wedge', 'accent', 'success', 'danger', 'text-muted', 'text-primary']) {
+      C[k] = cs.getPropertyValue('--' + k).trim();
     }
   }
-  buildSectorButtons();
+  readColors();
 
-  function setSectorRowVisible(visible) {
-    sectorRow.classList.toggle('hidden', !visible);
+  function pick(arr, rng) { return arr[Math.floor(rng() * arr.length)]; }
+  function fmt(ms) { return (ms / 1000).toFixed(2).replace('.', ',') + '\u00a0s'; }
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function panelBg(ctx, W, H) {
+    ctx.fillStyle = C.disc;
+    roundRect(ctx, 0.5, 0.5, W - 1, H - 1, 6);
+    ctx.fill();
+    ctx.strokeStyle = C.guide;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  function ring(ctx, x, y, r, color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.stroke();
   }
 
-  function generateSharedDots() {
-    const cfg = DIFFICULTIES[difficultySel.value];
-    const minDist = cfg.minDist * (R / REF_R);
-    const w = sectorAngleWidth();
-    const dots = [];
-    for (let s = 0; s < NUM_SECTORS; s++) {
-      const angleStart = s * w - Math.PI / 2;
-      const margin = w * 0.10;
-      for (let ring = 0; ring < cfg.rings; ring++) {
-        const rInner = R * (0.16 + ring / cfg.rings * 0.78);
-        const rOuter = R * (0.16 + (ring + 1) / cfg.rings * 0.78);
-        for (let k = 0; k < cfg.perCell; k++) {
-          let placed = false;
-          for (let attempt = 0; attempt < 30 && !placed; attempt++) {
-            const angle = angleStart + margin + Math.random() * (w - margin * 2);
-            const radius = rInner + Math.random() * (rOuter - rInner);
-            const x = CX + radius * Math.cos(angle);
-            const y = CY + radius * Math.sin(angle);
-            let ok = true;
-            for (let i = 0; i < dots.length; i++) {
-              const dx = dots[i].x - x, dy = dots[i].y - y;
-              if (dx * dx + dy * dy < minDist * minDist) { ok = false; break; }
-            }
-            if (ok) {
-              dots.push({ x, y, sector: s, color: PALETTE[Math.floor(Math.random() * PALETTE.length)] });
-              placed = true;
+  const SECTORS = 16, SW = TAU / SECTORS;
+  // shade: how far (in HSL lightness) the odd dot drifts from its twin.
+  const WHEEL = {
+    learner: { rings: 2, perCell: 1, minDist: 0.20,  dot: 0.050, shift: 0.09,  shade: 0.20,  twists: ['missing'] },
+    easy:    { rings: 3, perCell: 2, minDist: 0.13,  dot: 0.036, shift: 0.07,  shade: 0.15,  twists: ['missing', 'any'] },
+    medium:  { rings: 4, perCell: 2, minDist: 0.108, dot: 0.033, shift: 0.055, shade: 0.11,  twists: ['missing', 'any', 'color'] },
+    hard:    { rings: 5, perCell: 2, minDist: 0.085, dot: 0.030, shift: 0.045, shade: 0.08,  twists: ['any', 'color', 'shade', 'shift'] },
+    expert:  { rings: 6, perCell: 2, minDist: 0.069, dot: 0.027, shift: 0.038, shade: 0.06,  twists: ['shade', 'shift', 'shade'] }
+  };
+  const WHEEL_TWIST = {
+    missing: ['Auf dem {R} Rad fehlt ein Punkt.', 'fehlender Punkt'],
+    any: ['Auf einem der beiden Räder fehlt ein Punkt.', 'fehlender Punkt'],
+    color: ['Ein Punkt hat eine andere Farbe.', 'andere Farbe'],
+    shade: ['Ein Punkt ist etwas heller oder dunkler.', 'anderer Farbton'],
+    shift: ['Ein Punkt liegt in einer anderen Tiefe.', 'verschobener Punkt']
+  };
+  function shadeColor(hex, delta, rng) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, dd = max - min;
+    let h = 0, s = 0;
+    if (dd) {
+      s = dd / (1 - Math.abs(2 * l - 1));
+      h = max === r ? ((g - b) / dd) % 6 : max === g ? (b - r) / dd + 2 : (r - g) / dd + 4;
+      h *= 60;
+    }
+    let sign = rng() < 0.5 ? -1 : 1;
+    if (l + sign * delta > 0.88 || l + sign * delta < 0.12) sign = -sign;
+    return `hsl(${h.toFixed(1)} ${(s * 100).toFixed(1)}% ${((l + sign * delta) * 100).toFixed(1)}%)`;
+  }
+  function wheelGeom(W) { const pad = W < 240 ? 13 : 16; return { cx: W / 2, R: W / 2 - pad, small: W < 240 }; }
+  function sectorAt(x, y) {
+    let a = Math.atan2(y, x) + Math.PI / 2;
+    a = ((a % TAU) + TAU) % TAU;
+    return Math.min(SECTORS - 1, Math.floor(a / SW));
+  }
+
+  const wheelGame = {
+    name: 'Punkterad',
+    desc: 'Zwei Räder voller Punkte. Ein Punkt fehlt, hat eine andere Farbe oder ist verschoben.',
+    aspect: 1,
+    options: [
+      { id: 'twist', label: 'Unterschied', choices: [['level', 'Passend zur Stufe'], ['missing', 'Fehlender Punkt'], ['color', 'Andere Farbe'], ['shade', 'Anderer Farbton'], ['shift', 'Andere Tiefe']] },
+      { id: 'reveal', label: 'Anzeige', choices: [['full', 'Ganzes Rad'], ['slow', 'Ausschnitt, langsam'], ['fast', 'Ausschnitt, schnell']] },
+      { id: 'answer', label: 'Antippen', choices: [['auto', 'Automatisch'], ['dot', 'Genauer Punkt'], ['wedge', 'Feld']] }
+    ],
+    make(level, o, rng) {
+      const d = WHEEL[level];
+      const dots = [];
+      const margin = SW * 0.10;
+      for (let s = 0; s < SECTORS; s++) {
+        for (let ring_ = 0; ring_ < d.rings; ring_++) {
+          for (let k = 0; k < d.perCell; k++) {
+            for (let attempt = 0; attempt < 30; attempt++) {
+              const angle = s * SW - Math.PI / 2 + margin + rng() * (SW - margin * 2);
+              const radius = 0.16 + (ring_ + rng()) / d.rings * 0.78;
+              const x = radius * Math.cos(angle), y = radius * Math.sin(angle);
+              if (dots.every(p => (p.x - x) ** 2 + (p.y - y) ** 2 >= d.minDist * d.minDist)) {
+                dots.push({ x, y, sector: s, color: pick(PALETTE, rng) });
+                break;
+              }
             }
           }
         }
       }
-    }
-    return dots;
-  }
-
-  function generateRoundData() {
-    const dots = generateSharedDots();
-    const missingIndex = Math.floor(Math.random() * dots.length);
-    state.dots = dots;
-    state.missingDot = dots[missingIndex];
-    state.missingSide = 'B';
-  }
-
-  function drawGuides(ctx) {
-    ctx.strokeStyle = '#d8d6cc';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(CX, CY, R, 0, Math.PI * 2);
-    ctx.stroke();
-    const w = sectorAngleWidth();
-    for (let s = 0; s < NUM_SECTORS; s++) {
-      const angle = s * w - Math.PI / 2;
+      const target = pick(dots, rng);
+      let twist;
+      if (o.twist === 'missing') twist = level === 'learner' ? 'missing' : pick(['missing', 'any'], rng);
+      else if (o.twist && o.twist !== 'level') twist = o.twist;
+      else twist = pick(d.twists, rng);
+      let side = 'R', alt = null;
+      if (twist === 'any') side = rng() < 0.5 ? 'L' : 'R';
+      if (twist === 'color') alt = { x: target.x, y: target.y, color: pick(PALETTE.filter(c => c !== target.color), rng) };
+      if (twist === 'shade') alt = { x: target.x, y: target.y, color: shadeColor(target.color, d.shade, rng) };
+      if (twist === 'shift') alt = { x: target.x + (rng() < 0.5 ? -1 : 1) * d.shift, y: target.y, color: target.color };
+      const sectors = new Set([target.sector]);
+      if (alt) sectors.add(sectorAt(alt.x, alt.y));
+      const view = { L: [], R: [] };
+      for (const dot of dots) {
+        for (const s of ['L', 'R']) {
+          if (dot === target) {
+            if ((twist === 'missing' || twist === 'any') && s === side) continue;
+            if (alt && s === 'R') { view[s].push(alt); continue; }
+          }
+          view[s].push(dot);
+        }
+      }
+      return {
+        d, dots, target, twist, side, alt, sectors, view,
+        precise: o.answer === 'dot' || (o.answer === 'auto' && !COARSE),
+        speed: o.reveal === 'slow' ? 0.6 : 1.3,
+        stage: o.reveal === 'full' ? 'look' : 'sweep'
+      };
+    },
+    animated(r) { return r.stage === 'sweep'; },
+    prompt(r) {
+      const t = WHEEL_TWIST[r.twist][0].replace('{R}', sideR());
+      if (r.stage === 'sweep') return t + ' Tippe auf sein Feld, wenn der Ausschnitt vorbeikommt.';
+      return t + (r.precise ? ' Tippe ihn an.' : ' Tippe auf sein Feld.');
+    },
+    draw(ctx, W, H, r, side, now) {
+      const { cx, R, small } = wheelGeom(W);
+      ctx.fillStyle = C.disc;
+      ctx.beginPath(); ctx.arc(cx, cx, R, 0, TAU); ctx.fill();
+      ctx.strokeStyle = C.guide;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(cx, cx, R, 0, TAU); ctx.stroke();
       ctx.beginPath();
-      ctx.moveTo(CX, CY);
-      ctx.lineTo(CX + R * Math.cos(angle), CY + R * Math.sin(angle));
+      for (let s = 0; s < SECTORS; s++) {
+        const a = s * SW - Math.PI / 2;
+        ctx.moveTo(cx, cx); ctx.lineTo(cx + R * Math.cos(a), cx + R * Math.sin(a));
+      }
       ctx.stroke();
-    }
-    ctx.fillStyle = '#9a988e';
-    ctx.font = '10px -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    for (let s = 0; s < NUM_SECTORS; s++) {
-      const mid = s * w + w / 2 - Math.PI / 2;
-      const lx = CX + (R + 13) * Math.cos(mid);
-      const ly = CY + (R + 13) * Math.sin(mid);
-      ctx.fillText(String(s + 1), lx, ly);
-    }
-  }
-
-  function drawDots(ctx, dotList, skip) {
-    for (const d of dotList) {
-      if (skip && d === skip) continue;
-      ctx.beginPath();
-      ctx.fillStyle = d.color;
-      ctx.arc(d.x, d.y, DOT_R, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  function clearBoth() {
-    ctxA.clearRect(0, 0, canvasA.width, canvasA.height);
-    ctxB.clearRect(0, 0, canvasB.width, canvasB.height);
-  }
-
-  function drawSweepFrame() {
-    clearBoth();
-    drawGuides(ctxA);
-    drawGuides(ctxB);
-    const w = sectorAngleWidth();
-    const startAngle = state.angleOffset - Math.PI / 2;
-    const endAngle = startAngle + w;
-
-    [[ctxA, 'A'], [ctxB, 'B']].forEach(([ctx, side]) => {
+      ctx.fillStyle = C['text-muted'];
+      ctx.font = (small ? 9 : 10) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const lr = R + (small ? 7 : 9);
+      for (let s = 0; s < SECTORS; s++) {
+        const mid = s * SW + SW / 2 - Math.PI / 2;
+        ctx.fillText(String(s + 1), cx + lr * Math.cos(mid), cx + lr * Math.sin(mid));
+      }
+      if (!r) return;
+      const dr = Math.max(1.8, Math.min(r.d.dot * R, r.d.minDist * R * 0.45));
       ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(CX, CY);
-      ctx.arc(CX, CY, R, startAngle, endAngle);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(24,95,165,0.06)';
-      ctx.fill();
-      ctx.clip();
-      drawDots(ctx, state.dots, side === state.missingSide ? state.missingDot : null);
+      let wedge = null;
+      if (r.stage === 'sweep') {
+        const a = ((now - r.start) / 1000 * r.speed) % TAU - Math.PI / 2;
+        wedge = [a, a + SW];
+        ctx.beginPath(); ctx.moveTo(cx, cx); ctx.arc(cx, cx, R, a, a + SW); ctx.closePath();
+        ctx.fillStyle = C.wedge; ctx.fill(); ctx.clip();
+      }
+      for (const p of r.view[side]) {
+        ctx.beginPath();
+        ctx.fillStyle = p.color;
+        ctx.arc(cx + p.x * R, cx + p.y * R, dr, 0, TAU);
+        ctx.fill();
+      }
       ctx.restore();
-      ctx.strokeStyle = '#185fa5';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(CX, CY);
-      ctx.lineTo(CX + R * Math.cos(startAngle), CY + R * Math.sin(startAngle));
-      ctx.moveTo(CX, CY);
-      ctx.lineTo(CX + R * Math.cos(endAngle), CY + R * Math.sin(endAngle));
-      ctx.stroke();
-    });
+      if (wedge) {
+        ctx.strokeStyle = C.accent;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (const a of wedge) { ctx.moveTo(cx, cx); ctx.lineTo(cx + R * Math.cos(a), cx + R * Math.sin(a)); }
+        ctx.stroke();
+      }
+    },
+    tap(r, px, py, W) {
+      const { cx, R } = wheelGeom(W);
+      const x = (px - cx) / R, y = (py - cx) / R;
+      if (Math.hypot(x, y) > 1.2) return null;
+      if (r.stage === 'sweep') {
+        const ok = r.sectors.has(sectorAt(x, y));
+        if (ok && r.precise) { r.stage = 'look'; return { done: false, msg: 'Richtiges Feld. Tippe jetzt auf den genauen Punkt.' }; }
+        return { done: true, ok };
+      }
+      if (!r.precise) return { done: true, ok: r.sectors.has(sectorAt(x, y)) };
+      let best = Infinity, isTarget = false;
+      for (const p of r.dots) if (p !== r.target) best = Math.min(best, Math.hypot(p.x - x, p.y - y));
+      for (const p of [r.target, r.alt]) {
+        if (p && Math.hypot(p.x - x, p.y - y) <= best) { best = Math.hypot(p.x - x, p.y - y); isTarget = true; }
+      }
+      return { done: true, ok: isTarget && best < 0.3 };
+    },
+    reveal(ctx, W, H, r, side, now, color) {
+      const { cx, R } = wheelGeom(W);
+      const p = side === 'R' && r.alt ? r.alt : r.target;
+      const dr = Math.max(1.8, r.d.dot * R);
+      ring(ctx, cx + p.x * R, cx + p.y * R, (dr + 5) * (1 + 0.2 * Math.sin(now / 120)), color);
+    },
+    where(r) { return `${WHEEL_TWIST[r.twist][1]} in Feld ${r.target.sector + 1}`; }
+  };
+
+  const SHAPE = {
+    learner: { n: 32, k: 4, set: 'arrow4', tint: 0.35, colors: 2 },
+    easy:    { n: 44, k: 4, set: 'arrow4', tint: 0.12, colors: 2 },
+    medium:  { n: 56, k: 4, set: 'arrow8', tint: 0,    colors: 2 },
+    hard:    { n: 68, k: 4, set: 'digit',  tint: 0,    colors: 2 },
+    expert:  { n: 84, k: 3, set: 'digit',  tint: 0,    colors: 4 }
+  };
+  const ARROWS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
+
+  function shapeMask(n, set, value, k) {
+    const c = document.createElement('canvas');
+    c.width = c.height = n;
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff';
+    // Centre the mask k/2 to the left so the shifted copy in 'R' ends up centred.
+    g.translate(n / 2 - k / 2, n / 2);
+    if (set === 'digit') {
+      g.font = `bold ${Math.round(n * 0.74)}px Arial, Helvetica, sans-serif`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(String(value), 0, n * 0.04);
+    } else {
+      const s = n * 0.62, hw = s * 0.34, sw = s * 0.12, hl = s * 0.45;
+      g.rotate(value * Math.PI / 4);
+      g.beginPath();
+      g.moveTo(0, -s / 2);
+      g.lineTo(hw, -s / 2 + hl); g.lineTo(sw, -s / 2 + hl); g.lineTo(sw, s / 2);
+      g.lineTo(-sw, s / 2); g.lineTo(-sw, -s / 2 + hl); g.lineTo(-hw, -s / 2 + hl);
+      g.closePath();
+      g.fill();
+    }
+    const data = g.getImageData(0, 0, n, n).data;
+    const mask = new Uint8Array(n * n);
+    for (let i = 0; i < n * n; i++) mask[i] = data[i * 4 + 3] > 127 ? 1 : 0;
+    return mask;
   }
 
-  function drawFullBoth(highlight) {
-    clearBoth();
-    drawGuides(ctxA);
-    drawGuides(ctxB);
-    drawDots(ctxA, state.dots, state.missingSide === 'A' ? state.missingDot : null);
-    drawDots(ctxB, state.dots, state.missingSide === 'B' ? state.missingDot : null);
-    if (highlight) {
-      const ctx = state.missingSide === 'A' ? ctxA : ctxB;
-      ctx.beginPath();
-      ctx.arc(state.missingDot.x, state.missingDot.y, 9, 0, Math.PI * 2);
-      ctx.strokeStyle = highlight;
-      ctx.lineWidth = 2.5;
+  const shapeGame = {
+    name: 'Versteckte Form',
+    desc: 'Nur Rauschen, bis die beiden Bilder verschmelzen. Dann schwebt eine Form heraus.',
+    aspect: 1,
+    options: [],
+    make(level, o, rng) {
+      const cfg = SHAPE[level];
+      const { n, k } = cfg;
+      const value = cfg.set === 'digit' ? Math.floor(rng() * 10) : cfg.set === 'arrow4' ? pick([0, 2, 4, 6], rng) : Math.floor(rng() * 8);
+      const mask = shapeMask(n, cfg.set, value, k);
+      const L = new Uint8Array(n * n), R = new Uint8Array(n * n);
+      for (let i = 0; i < n * n; i++) L[i] = Math.floor(rng() * cfg.colors);
+      for (let y = 0; y < n; y++) {
+        for (let x = 0; x < n; x++) {
+          const i = y * n + x;
+          if (x >= k && mask[i - k]) R[i] = L[i - k];
+          else if (mask[i]) R[i] = Math.floor(rng() * cfg.colors);
+          else R[i] = L[i];
+        }
+      }
+      return { cfg, value, mask, img: { L, R } };
+    },
+    prompt(r) {
+      const what = r.cfg.set === 'digit' ? 'Aus dem Rauschen schwebt eine Ziffer. Welche?' : 'Aus dem Rauschen schwebt ein Pfeil. Wohin zeigt er?';
+      return r.cfg.tint ? what + ' (Für Einsteiger ist die Form eingefärbt.)' : what;
+    },
+    inMask(r, side, x, y) {
+      const { n, k } = r.cfg;
+      if (side === 'R') return x >= k && r.mask[y * n + x - k];
+      return r.mask[y * n + x];
+    },
+    draw(ctx, W, H, r, side) {
+      if (!r) { panelBg(ctx, W, H); return; }
+      const { n, colors, tint } = r.cfg;
+      const cols = colors === 2 ? [C['text-primary'], C.disc] : PALETTE.slice(0, colors);
+      const img = r.img[side];
+      const xs = [];
+      for (let i = 0; i <= n; i++) xs.push(Math.round(i * W / n));
+      for (let y = 0; y < n; y++) {
+        for (let x = 0; x < n; x++) {
+          ctx.fillStyle = cols[img[y * n + x]];
+          ctx.fillRect(xs[x], xs[y], xs[x + 1] - xs[x], xs[y + 1] - xs[y]);
+        }
+      }
+      if (tint) {
+        ctx.globalAlpha = tint;
+        ctx.fillStyle = C.accent;
+        for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+          if (this.inMask(r, side, x, y)) ctx.fillRect(xs[x], xs[y], xs[x + 1] - xs[x], xs[y + 1] - xs[y]);
+        }
+        ctx.globalAlpha = 1;
+      }
+    },
+    tap() { return null; },
+    buttons(r) {
+      if (r.cfg.set === 'digit') return { layout: 'digits', items: [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(v => [v, String(v)]) };
+      const vals = r.cfg.set === 'arrow4' ? [0, 2, 4, 6] : [0, 1, 2, 3, 4, 5, 6, 7];
+      const slot = { 7: 0, 0: 1, 1: 2, 6: 3, 2: 5, 5: 6, 4: 7, 3: 8 };
+      const cells = new Array(9).fill(null);
+      for (const v of vals) cells[slot[v]] = [v, ARROWS[v]];
+      return { layout: 'compass', items: cells };
+    },
+    check(r, v) { return v === r.value; },
+    key(r, e) {
+      if (r.cfg.set === 'digit') return /^[0-9]$/.test(e.key) ? Number(e.key) : null;
+      return { ArrowUp: 0, ArrowRight: 2, ArrowDown: 4, ArrowLeft: 6 }[e.key] ?? null;
+    },
+    reveal(ctx, W, H, r, side, now, color) {
+      const { n } = r.cfg;
+      ctx.globalAlpha = 0.5;
+      ctx.fillStyle = color;
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        if (this.inMask(r, side, x, y)) ctx.fillRect(x * W / n, y * W / n, W / n + 0.5, W / n + 0.5);
+      }
+      ctx.globalAlpha = 1;
+    },
+    where(r) { return r.cfg.set === 'digit' ? `es war die ${r.value}` : `der Pfeil zeigt ${ARROWS[r.value]}`; }
+  };
+
+  const FLOAT = {
+    learner: { g: 3, tasks: ['near'], d: 0.055, noise: 0 },
+    easy:    { g: 4, tasks: ['near'], d: 0.040, noise: 0 },
+    medium:  { g: 4, tasks: ['near'], d: 0.030, noise: 0.008 },
+    hard:    { g: 5, tasks: ['near', 'far'], d: 0.024, noise: 0.010 },
+    expert:  { g: 5, tasks: ['near', 'far'], d: 0.017, noise: 0.008 }
+  };
+  const TOKEN_SHAPES = ['circle', 'square', 'tri', 'diamond'];
+  function drawToken(ctx, shape, x, y, s) {
+    ctx.beginPath();
+    if (shape === 'circle') ctx.arc(x, y, s, 0, TAU);
+    else if (shape === 'square') ctx.rect(x - s * 0.88, y - s * 0.88, s * 1.76, s * 1.76);
+    else if (shape === 'tri') { ctx.moveTo(x, y - s * 1.05); ctx.lineTo(x + s, y + s * 0.8); ctx.lineTo(x - s, y + s * 0.8); ctx.closePath(); }
+    else { ctx.moveTo(x, y - s * 1.15); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s * 1.15); ctx.lineTo(x - s, y); ctx.closePath(); }
+    ctx.fill();
+  }
+
+  const floatGame = {
+    name: 'Ausreißer',
+    desc: 'Ein Raster aus Formen. Eine schwebt vor den anderen oder liegt dahinter.',
+    aspect: 1,
+    options: [],
+    make(level, o, rng) {
+      const cfg = FLOAT[level];
+      const tokens = [];
+      for (let i = 0; i < cfg.g * cfg.g; i++) {
+        tokens.push({
+          col: i % cfg.g, row: Math.floor(i / cfg.g),
+          jx: (rng() - 0.5) * 0.28, jy: (rng() - 0.5) * 0.2,
+          shape: pick(TOKEN_SHAPES, rng), color: Math.floor(rng() * PALETTE.length),
+          depth: (rng() * 2 - 1) * cfg.noise
+        });
+      }
+      const target = Math.floor(rng() * tokens.length);
+      const task = pick(cfg.tasks, rng);
+      tokens[target].depth = task === 'near' ? cfg.d : -cfg.d;
+      const speckles = [];
+      for (let i = 0; i < 260; i++) speckles.push({ x: rng(), y: rng(), r: 0.003 + rng() * 0.004 });
+      return { cfg, tokens, target, task, speckles };
+    },
+    prompt(r) {
+      if (r.cfg.noise === 0) return 'Eine Form schwebt vor den anderen. Tippe sie an.';
+      return r.task === 'near' ? 'Alle Formen liegen leicht unterschiedlich tief. Tippe auf die vorderste.'
+                               : 'Alle Formen liegen leicht unterschiedlich tief. Tippe auf die hinterste.';
+    },
+    pos(r, t, side, W, H) {
+      const g = r.cfg.g;
+      return {
+        x: (t.col + 0.5 + t.jx) / g * W + (side === 'R' ? 1 : -1) * t.depth / 2 * W,
+        y: (t.row + 0.5 + t.jy) / g * H,
+        s: 0.22 * W / g
+      };
+    },
+    draw(ctx, W, H, r, side) {
+      panelBg(ctx, W, H);
+      if (!r) return;
+      ctx.fillStyle = C['text-muted'];
+      for (const p of r.speckles) {
+        ctx.beginPath(); ctx.arc(p.x * W, p.y * H, Math.max(0.6, p.r * W), 0, TAU); ctx.fill();
+      }
+      for (const t of r.tokens) {
+        const p = this.pos(r, t, side, W, H);
+        ctx.fillStyle = PALETTE[t.color];
+        drawToken(ctx, t.shape, p.x, p.y, p.s);
+      }
+    },
+    tap(r, px, py, W, H) {
+      const g = r.cfg.g;
+      const col = Math.floor(px / W * g), row = Math.floor(py / H * g);
+      if (col < 0 || row < 0 || col >= g || row >= g) return null;
+      return { done: true, ok: row * g + col === r.target };
+    },
+    reveal(ctx, W, H, r, side, now, color) {
+      const p = this.pos(r, r.tokens[r.target], side, W, H);
+      ring(ctx, p.x, p.y, p.s * 1.6 * (1 + 0.1 * Math.sin(now / 120)), color);
+    },
+    where(r) {
+      const t = r.tokens[r.target];
+      return `Zeile ${t.row + 1}, Spalte ${t.col + 1}`;
+    }
+  };
+
+  const WORDS = ('aber alle als also alt auch auf aus bald bei beide bin bis bist blau breit bunt dabei dafür daher damals damit danach dann daran darauf darum das dein dem den denn der dich dick die dies doch dort dunkel ' +
+    'durch dünn eben echt eher eine einig einmal endlich eng erst etwas euch fast faul fein fern fertig fest flach frei fremd froh früh ganz gegen genau genug gerade gern gestern glatt gleich grau groß grün gut ' +
+    'halb hart heiter hell her heute hier hinten hoch ihm ihr immer jede jetzt jung kalt kaum kein klar klein klug kurz lang langsam laut leer leicht leise links locker man mehr mein mit morgen munter nach nah nass neben ' +
+    'nein neu nicht nie noch nun nur oben oder offen oft ohne rasch rau rechts reich reif rot ruhig rund sanft satt sauber scharf schief schlau schmal schnell schon schwer sehr seit selten sich sicher sie sofort sonst spitz ' +
+    'stark steil still stumm tief treu trocken über und unten unter viel voll vom von vor vorne wach wahr wann warm warum was weich weil weit wenig wenn wer wie wieder wild wir wohl zart zum zur zwar zwischen').split(' ');
+  const LOOKALIKE = { a: 'o', o: 'a', e: 'c', c: 'e', n: 'h', h: 'n', i: 'l', l: 'i', u: 'v', v: 'u', m: 'n', b: 'd', d: 'b', p: 'q', q: 'p', t: 'f', f: 't', r: 'n', g: 'q', y: 'v' };
+  const PROOF = {
+    learner: { fs: 22, kind: 'word' },
+    easy:    { fs: 20, kind: 'letter' },
+    medium:  { fs: 18, kind: 'look' },
+    hard:    { fs: 15, kind: 'look' },
+    expert:  { fs: 16, kind: 'depth' }
+  };
+  const VW = 300, VH = 375, VPAD = 14;
+  const FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif';
+  const measureCtx = document.createElement('canvas').getContext('2d');
+
+  const proofGame = {
+    name: 'Textvergleich',
+    desc: 'Zwei Textseiten. Ein Wort ist anders oder schwebt über der Seite.',
+    aspect: VH / VW,
+    options: [],
+    make(level, o, rng) {
+      const cfg = PROOF[level];
+      const fs = cfg.fs, lineH = fs * 1.6;
+      measureCtx.font = `${fs}px ${FONT}`;
+      const space = measureCtx.measureText(' ').width;
+      const words = [];
+      let x = VPAD, y = VPAD + fs, line = 0;
+      for (;;) {
+        const t = pick(WORDS, rng);
+        const w = measureCtx.measureText(t).width;
+        if (x + w > VW - VPAD) { x = VPAD; y += lineH; line++; }
+        if (y > VH - VPAD) break;
+        words.push({ t, x, y, w, line });
+        x += w + space;
+      }
+      const ok = (wd) => cfg.kind === 'look' ? [...wd.t].some(ch => LOOKALIKE[ch]) : wd.t.length >= 3;
+      const candidates = words.map((wd, i) => i).filter(i => ok(words[i]));
+      const target = pick(candidates, rng);
+      const orig = words[target].t;
+      let alt = orig, dx = 0;
+      if (cfg.kind === 'word') {
+        const pool = WORDS.filter(wd => wd !== orig && Math.abs(wd.length - orig.length) <= 1);
+        alt = pick(pool, rng);
+      } else if (cfg.kind === 'letter') {
+        const i = Math.floor(rng() * orig.length);
+        let ch;
+        do { ch = String.fromCharCode(97 + Math.floor(rng() * 26)); } while (ch === orig[i]);
+        alt = orig.slice(0, i) + ch + orig.slice(i + 1);
+      } else if (cfg.kind === 'look') {
+        const idx = [...orig].map((ch, i) => LOOKALIKE[ch] ? i : -1).filter(i => i >= 0);
+        const i = pick(idx, rng);
+        alt = orig.slice(0, i) + LOOKALIKE[orig[i]] + orig.slice(i + 1);
+      } else {
+        dx = 3;
+      }
+      return { cfg, words, target, alt, dx };
+    },
+    prompt(r) {
+      if (r.cfg.kind === 'depth') return 'Beide Seiten sind gleich, aber ein Wort schwebt darüber. Tippe es an.';
+      if (r.cfg.kind === 'word') return `Auf der ${sideR()} Seite ist ein Wort anders. Tippe es auf einer der beiden Seiten an.`;
+      return `Auf der ${sideR()} Seite ist ein Buchstabe anders. Tippe das Wort auf einer der beiden Seiten an.`;
+    },
+    draw(ctx, W, H, r, side) {
+      panelBg(ctx, W, H);
+      if (!r) return;
+      const sc = W / VW;
+      ctx.save();
+      ctx.scale(sc, sc);
+      ctx.font = `${r.cfg.fs}px ${FONT}`;
+      ctx.textBaseline = 'alphabetic';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = C['text-primary'];
+      r.words.forEach((wd, i) => {
+        if (i === r.target && side === 'R') ctx.fillText(r.alt, wd.x + r.dx, wd.y);
+        else ctx.fillText(wd.t, wd.x, wd.y);
+      });
+      ctx.restore();
+    },
+    box(r, wd) {
+      const fs = r.cfg.fs;
+      return { x0: wd.x - 2, x1: wd.x + wd.w + 2, y0: wd.y - fs * 0.85, y1: wd.y + fs * 0.3 };
+    },
+    tap(r, px, py, W) {
+      const vx = px * VW / W, vy = py * VW / W;
+      let best = Infinity, bi = -1;
+      r.words.forEach((wd, i) => {
+        const b = this.box(r, wd);
+        const dx = Math.max(b.x0 - vx, 0, vx - b.x1), dy = Math.max(b.y0 - vy, 0, vy - b.y1);
+        const dist = Math.hypot(dx, dy);
+        if (dist < best) { best = dist; bi = i; }
+      });
+      if (best > 10) return null;
+      return { done: true, ok: bi === r.target };
+    },
+    reveal(ctx, W, H, r, side, now, color) {
+      const sc = W / VW;
+      const b = this.box(r, r.words[r.target]);
+      const off = side === 'R' ? r.dx : 0;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      roundRect(ctx, (b.x0 + off - 2) * sc, (b.y0 - 2) * sc, (b.x1 - b.x0 + 4) * sc, (b.y1 - b.y0 + 4) * sc, 4);
       ctx.stroke();
+    },
+    where(r) { return `„${r.words[r.target].t}“ in Zeile ${r.words[r.target].line + 1}`; }
+  };
+
+  const GAMES = { shape: shapeGame, float: floatGame, proof: proofGame, wheel: wheelGame };
+
+  const els = {
+    games: $('games'), level: $('level'), rounds: $('rounds'), relaxed: $('relaxed'), view: $('view'), size: $('size'),
+    guides: $('guides'), gameOpts: $('gameOpts'), startBtn: $('startBtn'), resetBtn: $('resetBtn'), stats: $('stats'),
+    boardWrap: $('boardWrap'), pair: $('pair'), answers: $('answers'), showBtn: $('showBtn'),
+    hint: $('hint'), toast: $('toast'), historyList: $('historyList'), wordmark: $('wordmark'), intro: $('intro'),
+    stage: $('stage'), fsBtn: $('fsBtn'), focusStatus: $('focusStatus')
+  };
+  const slots = [0, 1].map(i => { const cv = $('c' + i); return { cv, ctx: cv.getContext('2d') }; });
+
+  function load() { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; } }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(saved)); } catch (e) { /* storage unavailable */ } }
+  const saved = load();
+  saved.best = saved.best || {};
+  saved.settings = saved.settings || {};
+  saved.gameOpts = saved.gameOpts || {};
+
+  const S = {
+    game: GAMES[saved.settings.game] ? saved.settings.game : 'shape',
+    session: null, last: null, round: null, phase: 'idle',
+    flashes: [], cache: {}, looping: false, W: 200, H: 200, dpr: 1
+  };
+
+  function game() { return GAMES[S.game]; }
+  function sideOf(slot) {
+    const cross = els.view.value === 'cross';
+    return slot === 0 ? (cross ? 'L' : 'R') : (cross ? 'R' : 'L');
+  }
+  function sideR() { return sideOf(1) === 'R' ? 'rechten' : 'linken'; }
+  function gameOptValues() {
+    const o = {};
+    for (const opt of game().options) {
+      const el = document.getElementById('opt-' + opt.id);
+      o[opt.id] = el ? el.value : opt.choices[0][0];
+    }
+    return o;
+  }
+
+  function layout() {
+    const g = game();
+    const gap = parseFloat(getComputedStyle(els.pair).columnGap) || 12;
+    let availW = els.stage.clientWidth;
+    let availH = Infinity;
+    let pref = { small: 180, fit: 280, large: 380 }[els.size.value];
+    if (S.focus) {
+      pref = { small: 240, fit: 480, large: 720 }[els.size.value];
+      availH = els.stage.clientHeight - 20; // guide-dot row
+      if (!els.answers.classList.contains('hidden')) {
+        if (window.matchMedia('(orientation: landscape)').matches) availW -= els.answers.offsetWidth + 14;
+        else availH -= els.answers.offsetHeight + 14;
+      }
+    }
+    const W = Math.max(110, Math.floor(Math.min(pref, (availW - gap) / 2, availH / g.aspect)));
+    const H = Math.round(W * g.aspect);
+    S.W = W; S.H = H;
+    if (!S.focus) document.documentElement.style.setProperty('--w', W + 'px');
+    const cross = els.view.value === 'cross';
+    [...els.wordmark.children].forEach((el, i) => el.classList.toggle('near', sideOf(i) === 'R'));
+    els.intro.textContent = (cross ? 'Schiele' : 'Schau durch den Bildschirm hindurch')
+      + ', bis zwischen den beiden Titeln ein dritter auftaucht. Wenn „blick“ vor „Kreuz“ schwebt, bist du bereit für die Rätsel.';
+    S.dpr = Math.min(window.devicePixelRatio || 1, 3);
+    for (const s of slots) {
+      s.cv.style.width = W + 'px';
+      s.cv.style.height = H + 'px';
+      s.cv.width = Math.round(W * S.dpr);
+      s.cv.height = Math.round(H * S.dpr);
+      s.ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
+    }
+    els.pair.classList.toggle('no-guides', els.guides.value !== '1');
+    S.cache = {};
+    paint(performance.now());
+  }
+
+  function sideImage(side, now) {
+    let c = S.cache[side];
+    if (!c) {
+      c = document.createElement('canvas');
+      c.width = Math.round(S.W * S.dpr);
+      c.height = Math.round(S.H * S.dpr);
+      const cx = c.getContext('2d');
+      cx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
+      game().draw(cx, S.W, S.H, S.round, side, now);
+      S.cache[side] = c;
+    }
+    return c;
+  }
+
+  function paint(now) {
+    const g = game(), r = S.round;
+    S.flashes = S.flashes.filter(f => now - f.t0 < 450);
+    const showReveal = r && (S.phase === 'result' || S.phase === 'done') && r.outcome !== undefined;
+    for (let i = 0; i < 2; i++) {
+      const { ctx } = slots[i];
+      const side = sideOf(i);
+      ctx.clearRect(0, 0, S.W, S.H);
+      if (r && g.animated && g.animated(r)) g.draw(ctx, S.W, S.H, r, side, now);
+      else ctx.drawImage(sideImage(side, now), 0, 0, S.W, S.H);
+      if (showReveal) g.reveal(ctx, S.W, S.H, r, side, now, r.outcome ? C.success : C.danger);
+      for (const f of S.flashes) {
+        if (f.slot !== i) continue;
+        const t = (now - f.t0) / 450;
+        ctx.save();
+        ctx.globalAlpha = 1 - t;
+        ctx.strokeStyle = f.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(f.x, f.y, 6 + 14 * t, 0, TAU); ctx.stroke();
+        ctx.restore();
+      }
     }
   }
 
-  function tick(now) {
-    if (state.phase !== 'sweeping') return;
-    if (!state.lastTime) state.lastTime = now;
-    const dt = (now - state.lastTime) / 1000;
-    state.lastTime = now;
-    state.angleOffset += parseFloat(speedSel.value) * dt;
-    state.angleOffset %= (2 * Math.PI);
-    drawSweepFrame();
-    requestAnimationFrame(tick);
+  function loop(now) {
+    paint(now);
+    if (S.session || S.flashes.length || S.phase === 'done') {
+      requestAnimationFrame(loop);
+    } else {
+      S.looping = false;
+    }
+  }
+  function ensureLoop() {
+    if (S.looping) return;
+    S.looping = true;
+    requestAnimationFrame(loop);
+  }
+
+  function startSession() {
+    const sess = {
+      game: S.game, level: els.level.value, rounds: parseInt(els.rounds.value, 10),
+      relaxed: els.relaxed.value === '1', opts: gameOptValues(),
+      results: [], correct: 0, streak: 0, bestStreak: 0
+    };
+    S.session = sess;
+    S.last = sess;
+    S.round = null;
+    S.phase = 'ready';
+    S.cache = {};
+    els.startBtn.textContent = 'Abbrechen';
+    els.boardWrap.classList.add('playing');
+    els.answers.className = 'answers hidden';
+    els.hint.textContent = 'Gleich geht’s los …';
+    hideToast();
+    if (COARSE) setFocus(true);
+    updateStats();
+    if (!S.focus && window.matchMedia('(max-width: 700px)').matches) els.boardWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    ensureLoop();
+    setTimeout(() => { if (S.session === sess) startRound(); }, 600);
   }
 
   function startRound() {
-    generateRoundData();
-    overlay.classList.add('hidden');
-    state.sectorGuess = null;
-    state.sectorCallMs = null;
-
-    if (state.mode === 'crossview') {
-      hint.textContent = 'Watch both wheels sweep together. Click the sector number where the right wheel is missing a dot.';
-      setSectorRowVisible(true);
-      state.phase = 'sweeping';
-      state.angleOffset = 0;
-      state.lastTime = 0;
-      state.sweepStart = performance.now();
-      requestAnimationFrame(tick);
-    } else {
-      hint.textContent = 'The right wheel is missing a dot. Click that exact spot.';
-      setSectorRowVisible(false);
-      state.phase = 'reveal';
-      state.revealStart = performance.now();
-      drawFullBoth();
-    }
-  }
-
-  function onSectorCall(sector) {
-    if (state.phase !== 'sweeping') return;
-    state.sectorCallMs = performance.now() - state.sweepStart;
-    state.sectorGuess = sector;
-    setSectorRowVisible(false);
-    state.phase = 'reveal';
-    state.revealStart = performance.now();
-    drawFullBoth();
-  }
-
-  function handleBoardClick(side, e, canvas) {
-    if (state.phase !== 'reveal') return;
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-    const x = (e.clientX - rect.left) * scaleX;
-    const y = (e.clientY - rect.top) * scaleY;
-    const clickMs = performance.now() - state.revealStart;
-
-    const rightSide = side === state.missingSide;
-    const dist = rightSide ? Math.hypot(x - state.missingDot.x, y - state.missingDot.y) : Infinity;
-    const hit = rightSide && dist < 24;
-    const sectorOk = state.mode === 'instant' ? true : state.sectorGuess === state.missingDot.sector;
-
-    let totalMs;
-    if (state.mode === 'crossview') {
-      totalMs = state.sectorCallMs + clickMs;
-    } else {
-      totalMs = clickMs;
-    }
-    finishClickRound(hit && sectorOk, totalMs);
-  }
-
-  canvasA.addEventListener('click', (e) => handleBoardClick('A', e, canvasA));
-  canvasB.addEventListener('click', (e) => handleBoardClick('B', e, canvasB));
-
-  function finishClickRound(success, ms) {
-    state.results.push({ ms, success });
-    state.roundIndex++;
+    const sess = S.session, g = game();
+    const r = g.make(sess.level, sess.opts, Math.random);
+    r.start = performance.now();
+    r.misses = 0;
+    S.round = r;
+    S.cache = {};
+    S.phase = 'play';
+    els.hint.textContent = g.prompt(r);
+    renderAnswers(r);
+    els.showBtn.classList.toggle('hidden', !sess.relaxed);
+    if (S.focus) layout(); // answer pad size can change per round
     updateStats();
+  }
 
-    overlay.classList.remove('hidden');
-    if (success) {
-      overlay.innerHTML = `<span class="badge success">Found it</span><div class="msg">${fmt(ms)}</div>`;
-    } else {
-      overlay.innerHTML = `<span class="badge danger">Missed</span><div class="msg">Not quite — try the next one</div>`;
+  function setFocus(on) {
+    if (!!S.focus === on) return;
+    S.focus = on;
+    els.boardWrap.classList.toggle('focus', on);
+    els.fsBtn.textContent = on ? 'Schließen' : 'Vollbild';
+    document.body.style.overflow = on ? 'hidden' : '';
+    const root = document.documentElement;
+    if (on && root.requestFullscreen && !document.fullscreenElement) {
+      root.requestFullscreen({ navigationUI: 'hide' })
+        .then(() => screen.orientation && screen.orientation.lock ? screen.orientation.lock('landscape') : null)
+        .catch(() => { /* not supported (e.g. iPhone): the fixed overlay still works */ });
+    } else if (!on && document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
     }
-    drawFullBoth(success ? '#0f6e56' : '#993c1d');
+    if (!on && screen.orientation && screen.orientation.unlock) {
+      try { screen.orientation.unlock(); } catch (e) { /* ignore */ }
+    }
+    updateStats();
+    layout();
+  }
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && S.focus) setFocus(false);
+  });
+  els.fsBtn.addEventListener('click', () => setFocus(!S.focus));
 
-    if (state.roundIndex >= state.totalRounds) {
-      setTimeout(finishSession, 900);
-    } else {
-      setTimeout(startRound, 900);
+  function renderAnswers(r) {
+    const spec = game().buttons ? game().buttons(r) : null;
+    els.answers.innerHTML = '';
+    els.answers.className = 'answers' + (spec ? ' ' + spec.layout : ' hidden');
+    if (!spec) return;
+    for (const item of spec.items) {
+      const b = document.createElement('button');
+      if (!item) b.className = 'spacer';
+      if (item) {
+        b.textContent = item[1];
+        b.dataset.v = item[0];
+        b.addEventListener('click', () => submitAnswer(item[0], b));
+      }
+      els.answers.appendChild(b);
     }
   }
 
-  function updateStats() {
-    roundStat.textContent = `${state.roundIndex} / ${state.totalRounds}`;
-    const last = state.results[state.results.length - 1];
-    lastStat.textContent = last ? fmt(last.ms) : '–';
-    if (state.results.length) {
-      const successes = state.results.filter(r => r.success);
-      const best = successes.length ? Math.min(...successes.map(r => r.ms)) : null;
-      bestStat.textContent = best !== null ? fmt(best) : '–';
-      accStat.textContent = Math.round((successes.length / state.results.length) * 100) + '%';
-    } else {
-      bestStat.textContent = '–';
-      accStat.textContent = '–';
+  function submitAnswer(v, btn) {
+    const r = S.round, sess = S.session;
+    if (!r || !sess || S.phase !== 'play') return;
+    const ok = game().check(r, v);
+    if (!ok && sess.relaxed) {
+      r.misses++;
+      if (btn) btn.classList.add('wrong');
+      showToast('Das war’s nicht, schau weiter', 'danger', 800);
+      return;
     }
-    historyList.innerHTML = '';
-    state.results.forEach((r, idx) => {
-      const el = document.createElement('span');
-      el.className = 'history-item' + (r.success ? '' : ' miss');
-      el.textContent = `#${idx + 1} ${r.success ? fmt(r.ms) : 'miss'}`;
-      historyList.appendChild(el);
-    });
+    r.picked = v;
+    endRound(ok, ok ? null : 'Falsch');
+  }
+
+  function onTap(e, slot) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const r = S.round, sess = S.session;
+    if (!r || !sess || S.phase !== 'play') return;
+    const cv = slots[slot].cv;
+    const rect = cv.getBoundingClientRect();
+    const px = (e.clientX - rect.left) * S.W / rect.width;
+    const py = (e.clientY - rect.top) * S.H / rect.height;
+    const res = game().tap(r, px, py, S.W, S.H, sideOf(slot));
+    if (!res) return;
+    e.preventDefault();
+    const now = performance.now();
+    const color = !res.done ? C.accent : res.ok ? C.success : C.danger;
+    S.flashes.push({ slot, x: px, y: py, color, t0: now });
+    ensureLoop();
+    if (!res.done) {
+      S.cache = {};
+      if (res.msg) els.hint.textContent = res.msg;
+      return;
+    }
+    if (res.ok) endRound(true);
+    else if (sess.relaxed) { r.misses++; showToast('Da ist es nicht, schau weiter', 'danger', 800); }
+    else endRound(false, 'Daneben');
+  }
+
+  function endRound(ok, reason, revealed) {
+    const sess = S.session, r = S.round, g = game();
+    if (!sess || !r || S.phase !== 'play') return;
+    const ms = performance.now() - r.start;
+    S.phase = 'result';
+    r.outcome = ok;
+    S.cache = {};
+    sess.results.push({ ok, ms, help: r.misses > 0 || !!revealed });
+    if (ok) { sess.correct++; sess.streak++; sess.bestStreak = Math.max(sess.bestStreak, sess.streak); }
+    else sess.streak = 0;
+
+    if (revealed) showToast(`Hier: ${g.where(r)}`, 'accent', 1800);
+    else if (ok) showToast(`✓ ${fmt(ms)}`, 'success', 700);
+    else showToast(`${reason}: ${g.where(r)}`, 'danger', 1700);
+
+    for (const b of els.answers.querySelectorAll('button[data-v]')) {
+      const v = Number(b.dataset.v);
+      if (g.check(r, v)) b.classList.add('right');
+      else if (v === r.picked) b.classList.add('wrong');
+    }
+    updateStats();
+    setTimeout(() => {
+      if (S.session !== sess) return;
+      if (sess.results.length >= sess.rounds) finishSession();
+      else startRound();
+    }, ok && !revealed ? 750 : 1900);
+  }
+
+  function bestKey(gk, level, rounds, opts) {
+    return [gk, level, rounds, ...Object.values(opts || {})].join('|');
   }
 
   function finishSession() {
-    state.running = false;
-    state.phase = 'idle';
-    setSectorRowVisible(false);
-    const successes = state.results.filter(r => r.success);
-    const avg = successes.length ? successes.reduce((a, r) => a + r.ms, 0) / successes.length : null;
-    overlay.classList.remove('hidden');
-    overlay.innerHTML = `
-      <span class="badge accent">Session complete</span>
-      <div class="msg">${successes.length}/${state.totalRounds} correct${avg !== null ? ', avg ' + fmt(avg) : ''}</div>
-      <div class="sub">Press start to train again, or raise the density.</div>
-    `;
-    startBtn.textContent = 'Start training';
-    hint.textContent = '';
+    const sess = S.session;
+    if (!sess) return;
+    S.session = null;
+    S.phase = S.round && S.round.outcome !== undefined ? 'done' : 'idle';
+    els.startBtn.textContent = 'Nochmal';
+    els.boardWrap.classList.remove('playing');
+    els.showBtn.classList.add('hidden');
+    hideToast();
+    const played = sess.results.length;
+    const okRes = sess.results.filter(x => x.ok);
+    const avg = okRes.length ? okRes.reduce((a, x) => a + x.ms, 0) / okRes.length : null;
+    let isNew = false, sub;
+    if (played === sess.rounds && !sess.relaxed) {
+      const key = bestKey(sess.game, sess.level, sess.rounds, sess.opts);
+      const prev = saved.best[key];
+      const entry = { correct: sess.correct, played, avg };
+      if (!prev || entry.correct > prev.correct || (entry.correct === prev.correct && avg !== null && (prev.avg === null || avg < prev.avg))) {
+        saved.best[key] = entry;
+        isNew = sess.correct > 0;
+        save();
+      }
+    }
+    const acc = played ? sess.correct / played : 0;
+    const idx = LEVELS.indexOf(sess.level);
+    if (sess.relaxed) sub = 'Mit „Weiter versuchen“ zählen die Runden nicht für den Bestwert. Stell auf „Nächste Runde“ um, wenn du so weit bist.';
+    else if (acc >= 0.9 && idx < LEVELS.length - 1) sub = `Stark! Probier als Nächstes „${LEVEL_LABEL[LEVELS[idx + 1]]}“.`;
+    else if (acc < 0.5 && idx > 0) sub = `Das war schwer. Zum Üben eignet sich „${LEVEL_LABEL[LEVELS[idx - 1]]}“ besser.`;
+    else sub = 'Probier auch die anderen Spiele aus. Jedes trainiert den Blick etwas anders.';
+    updateStats();
+    els.hint.innerHTML = `<strong>${sess.correct} von ${played} richtig${avg !== null ? ', im Schnitt ' + fmt(avg) : ''}${isNew ? '. Neuer Bestwert!' : '.'}</strong> ${sub}`;
   }
 
-  function applyModeVisibility() {
-    speedField.style.display = modeSel.value === 'crossview' ? 'flex' : 'none';
+  function stopSession() {
+    S.session = null;
+    els.boardWrap.classList.remove('playing');
+    els.showBtn.classList.add('hidden');
+    hideToast();
+    showIdle();
   }
-  modeSel.addEventListener('change', applyModeVisibility);
-  applyModeVisibility();
 
-  boardSizeSel.addEventListener('change', () => {
-    if (state.running && state.phase !== 'idle') return;
-    applyBoardSize();
-  });
-  applyBoardSize();
+  function updateStats() {
+    const sess = S.session;
+    const res = S.last ? S.last.results : [];
+    const okN = res.filter(x => x.ok).length;
+    const b = saved.best[bestKey(S.game, els.level.value, parseInt(els.rounds.value, 10), gameOptValues())];
+    const acc = res.length ? `${Math.round(okN / res.length * 100)}\u00a0% richtig` : '';
+    const best = b ? `Bestwert: ${b.correct} von ${b.played}` + (b.avg ? `, im Schnitt ${fmt(b.avg)}` : '') : 'Noch kein Bestwert für diese Einstellungen';
+    els.stats.textContent = [acc, best].filter(Boolean).join(' · ');
+    els.focusStatus.textContent = sess ? `${Math.min(res.length + 1, sess.rounds)} von ${sess.rounds}` : game().name;
+    renderHistory();
+  }
 
-  startBtn.addEventListener('click', () => {
-    state.running = true;
-    state.mode = modeSel.value;
-    state.roundIndex = 0;
-    state.results = [];
-    state.totalRounds = parseInt(roundsSel.value, 10);
+  function renderHistory() {
+    const res = S.last ? S.last.results : [];
+    const total = S.last ? S.last.rounds : parseInt(els.rounds.value, 10);
+    els.historyList.innerHTML = '';
+    for (let i = 0; i < total; i++) {
+      const x = res[i], el = document.createElement('li');
+      if (x) {
+        el.className = x.ok ? 'hit' : 'miss';
+        el.textContent = x.ok ? fmt(x.ms) + (x.help ? '*' : '') : 'Fehler';
+        if (x.ok && x.help) el.title = 'Erst nach einem Fehlversuch gelöst';
+      }
+      els.historyList.appendChild(el);
+    }
+  }
+
+  let toastTimer = null;
+  function showToast(text, kind, ms) {
+    els.toast.textContent = text;
+    els.toast.className = 'toast show ' + kind;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, ms);
+  }
+  function hideToast() {
+    clearTimeout(toastTimer);
+    els.toast.classList.remove('show');
+  }
+  function showIdle() {
+    const g = game();
+    S.last = null;
+    S.phase = 'idle';
+    S.round = g.make(els.level.value, { ...gameOptValues(), reveal: 'full' }, Math.random);
+    S.cache = {};
+    els.startBtn.textContent = 'Start';
+    els.answers.className = 'answers hidden';
+    els.hint.textContent = g.desc;
+    layout();
     updateStats();
-    overlay.classList.remove('hidden');
-    overlay.innerHTML = '<span class="badge accent">Get ready</span><div class="msg">Starting…</div>';
-    startBtn.textContent = 'Restart';
-    setSectorRowVisible(false);
-    setTimeout(startRound, 500);
-  });
+  }
 
-  resetBtn.addEventListener('click', () => {
-    state.running = false;
-    state.phase = 'idle';
-    state.roundIndex = 0;
-    state.totalRounds = parseInt(roundsSel.value, 10);
-    state.results = [];
-    setSectorRowVisible(false);
-    clearBoth();
+  function dropdown(select) {
+    const box = document.createElement('div'), btn = document.createElement('button'), list = document.createElement('ul');
+    const label = document.querySelector(`label[for="${select.id}"]`);
+    const options = [...select.options];
+    let active = 0;
+    box.className = 'dd';
+    btn.type = 'button';
+    btn.id = select.id + '-btn';
+    list.id = select.id + '-list';
+    list.hidden = true;
+    list.setAttribute('role', 'listbox');
+    btn.setAttribute('role', 'combobox');
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-controls', list.id);
+    btn.setAttribute('aria-expanded', 'false');
+    if (label) {
+      label.htmlFor = btn.id;
+      btn.setAttribute('aria-label', label.textContent);
+    } else btn.setAttribute('aria-label', select.getAttribute('aria-label'));
+    const items = options.map((o, i) => {
+      const li = document.createElement('li');
+      li.id = `${list.id}-${i}`;
+      li.textContent = o.text;
+      li.setAttribute('role', 'option');
+      li.addEventListener('pointermove', () => setActive(i));
+      li.addEventListener('click', () => choose(i));
+      list.appendChild(li);
+      return li;
+    });
+    const isOpen = () => !list.hidden;
+    function sync() {
+      btn.textContent = options[select.selectedIndex].text;
+      items.forEach((li, i) => li.setAttribute('aria-selected', String(i === select.selectedIndex)));
+    }
+    function setActive(i) {
+      active = Math.max(0, Math.min(items.length - 1, i));
+      items.forEach((li, k) => li.classList.toggle('active', k === active));
+      btn.setAttribute('aria-activedescendant', items[active].id);
+    }
+    function toggle(on) {
+      list.hidden = !on;
+      btn.setAttribute('aria-expanded', String(on));
+      if (!on) { btn.removeAttribute('aria-activedescendant'); return; }
+      const rect = btn.getBoundingClientRect(), need = list.offsetHeight + 8;
+      box.classList.toggle('up', window.innerHeight - rect.bottom < need && rect.top > need);
+      setActive(select.selectedIndex);
+      btn.focus();
+    }
+    function choose(i) {
+      toggle(false);
+      if (i === select.selectedIndex) return;
+      select.selectedIndex = i;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    list.addEventListener('pointerdown', (e) => e.preventDefault());
+    list.addEventListener('mousedown', (e) => e.preventDefault());
+    btn.addEventListener('click', () => toggle(!isOpen()));
+    btn.addEventListener('blur', () => toggle(false));
+    btn.addEventListener('keydown', (e) => {
+      const step = { ArrowDown: 1, ArrowUp: -1, Home: -items.length, End: items.length }[e.key];
+      if (step) {
+        e.preventDefault();
+        if (isOpen()) setActive(active + step);
+        else toggle(true);
+      } else if (isOpen() && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        choose(active);
+      } else if (isOpen() && e.key === 'Escape') {
+        e.preventDefault();
+        toggle(false);
+      } else if (e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const hit = options.findIndex(o => o.text.toLowerCase().startsWith(e.key.toLowerCase()));
+        if (hit >= 0) { if (!isOpen()) toggle(true); setActive(hit); }
+      }
+    });
+    select.addEventListener('change', sync);
+    box.append(btn, list);
+    select.after(box);
+    sync();
+  }
+
+  function buildGameCards() {
+    for (const [key, g] of Object.entries(GAMES)) {
+      const b = document.createElement('button');
+      b.dataset.game = key;
+      b.textContent = g.name;
+      b.addEventListener('click', () => selectGame(key));
+      els.games.appendChild(b);
+    }
+  }
+
+  function buildGameOpts() {
+    const g = game();
+    const stored = saved.gameOpts[S.game] || {};
+    els.gameOpts.innerHTML = '';
+    for (const opt of g.options) {
+      const f = document.createElement('div');
+      f.className = 'field';
+      f.innerHTML = `<label for="opt-${opt.id}">${opt.label}</label><select id="opt-${opt.id}">${
+        opt.choices.map(([v, l]) => `<option value="${v}"${stored[opt.id] === v ? ' selected' : ''}>${l}</option>`).join('')
+      }</select>`;
+      f.querySelector('select').addEventListener('change', () => {
+        saved.gameOpts[S.game] = gameOptValues();
+        save();
+        if (!S.session) showIdle();
+        else updateStats();
+      });
+      els.gameOpts.appendChild(f);
+      dropdown(f.querySelector('select'));
+    }
+  }
+
+  function selectGame(key) {
+    S.game = key;
+    for (const b of els.games.children) b.setAttribute('aria-pressed', String(b.dataset.game === key));
+    buildGameOpts();
+    persist();
+    stopSession();
+  }
+
+  const PERSISTED = ['level', 'rounds', 'relaxed', 'view', 'size', 'guides'];
+  function persist() {
+    saved.settings = { game: S.game };
+    for (const k of PERSISTED) saved.settings[k] = els[k].value;
+    save();
+  }
+  for (const k of PERSISTED) {
+    const st = saved.settings[k];
+    if (st && [...els[k].options].some(o => o.value === st)) els[k].value = st;
+    dropdown(els[k]);
+    els[k].addEventListener('change', () => {
+      persist();
+      if (k === 'view' || k === 'size' || k === 'guides') layout();
+      else if (!S.session) showIdle();
+      else updateStats();
+    });
+  }
+
+  els.startBtn.addEventListener('click', () => {
+    if (!S.session) startSession();
+    else if (S.session.results.length) finishSession();
+    else stopSession();
+  });
+  els.resetBtn.addEventListener('click', () => {
+    if (!window.confirm('Alle Bestwerte zurücksetzen?')) return;
+    saved.best = {};
+    save();
     updateStats();
-    hint.textContent = '';
-    overlay.classList.remove('hidden');
-    overlay.innerHTML = '<span class="badge accent">Ready</span><div class="msg">Pick a mode and press start</div><div class="sub">Cross-view: watch the sweep on both wheels and call the sector where they differ. Instant: click the missing dot as fast as you can.</div>';
-    startBtn.textContent = 'Start training';
+  });
+  els.showBtn.addEventListener('click', () => {
+    if (S.phase === 'play') endRound(false, null, true);
+  });
+  slots.forEach((s, i) => s.cv.addEventListener('pointerdown', (e) => onTap(e, i)));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('.dd')) return;
+    if (S.phase === 'play' && game().key) {
+      const v = game().key(S.round, e);
+      if (v !== null && v !== undefined) {
+        e.preventDefault();
+        const btn = els.answers.querySelector(`button[data-v="${v}"]`);
+        if (btn) submitAnswer(v, btn);
+        return;
+      }
+    }
+    if (e.key === 'Enter' && !S.session && document.activeElement === document.body) startSession();
+    if (e.key === 'Escape' && S.session) els.startBtn.click();
   });
 
-  updateStats();
+  if ('ResizeObserver' in window) {
+    let lastW = 0, lastH = 0;
+    new ResizeObserver(() => {
+      const w = els.stage.clientWidth, h = S.focus ? els.stage.clientHeight : 0;
+      if (w !== lastW || h !== lastH) { lastW = w; lastH = h; layout(); }
+    }).observe(els.stage);
+  }
+  window.addEventListener('resize', () => { if (S.focus) layout(); });
+
+  buildGameCards();
+  selectGame(S.game);
 })();
 </script>
 </body>

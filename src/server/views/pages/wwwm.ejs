@@ -1,5 +1,21 @@
 <script src="/wwwm/levels.js"></script>
 
+<style>
+  #start-button:not(:disabled) {
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease;
+  }
+  #start-button:not(:disabled):hover,
+  #start-button:not(:disabled):focus {
+    background-color: #00d6a3;
+    border-color: #00d6a3;
+  }
+  #start-button:disabled {
+    cursor: not-allowed;
+  }
+</style>
+
 <p id="back-button"><a href="/map">zurück</a></p>
 
 <div style="max-width: 65ch; margin: 0 auto" id="intro-screen">

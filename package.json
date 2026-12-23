@@ -25,6 +25,7 @@
     "express": "^5.1.0",
     "i18next": "^26.3.4",
     "i18next-fs-backend": "^2.6.4",
+    "isbot": "^5.2.6",
     "jsonwebtoken": "^9.0.2",
     "jsqr": "^1.4.0",
     "jwk-to-pem": "^2.0.7",

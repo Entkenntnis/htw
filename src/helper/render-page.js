@@ -1,3 +1,5 @@
+import { isbot } from 'isbot'
+
 /**
  * Helper around setting up everything
  *
@@ -121,6 +123,19 @@ export async function renderPage(App, req, res, opts) {
   req.session.lastMainColor = mainColor
 
   const bodyClass = typeof opts == 'object' ? opts.bodyClass : ''
+
+  const UA = req.get('user-agent') ?? ''
+  const isEditor = !!req.user && App.config.editors.includes(req.user.name)
+  const isBot = !UA || isbot(UA)
+  const isHead = req.method == 'HEAD'
+
+  if (!isEditor && !isBot && !isHead) {
+    res.once('finish', () => {
+      if (res.statusCode == 200) {
+        App.metrics.pageviews_total += 1
+      }
+    })
+  }
 
   res.render('main', {
     locale,

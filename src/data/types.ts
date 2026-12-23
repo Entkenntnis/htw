@@ -88,6 +88,7 @@ export interface App {
     bucket_1600ms: number
     bucket_3500ms: number
     bucket_Inf: number
+    pageviews_total: number
   }
   quizData: {
     hasQuizById(quizid: number): boolean

@@ -12,5 +12,6 @@ export function withMetrics(App) {
     bucket_1600ms: 0,
     bucket_3500ms: 0,
     bucket_Inf: 0,
+    pageviews_total: 0,
   }
 }

@@ -47,6 +47,7 @@ node_memory_rss ${mem.rss}
 node_cpu_system ${cpu.system}
 node_cpu_user ${cpu.user}
 htw_users_total ${Math.max(usercount, c1.solvedBy)}
+htw_pageviews_total ${App.metrics.pageviews_total}
 `)
   })
 

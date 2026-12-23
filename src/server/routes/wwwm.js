@@ -10,10 +10,7 @@ export function setupWWWM(App) {
     }
     renderPage(App, req, res, {
       page: req.lng == 'de' ? 'wwwm' : 'wwwm_en',
-      heading:
-        req.lng == 'de'
-          ? `Wer wird Wort-Millionär?`
-          : `Who will be the next word millionaire?`,
+      heading: App.i18n.get(req.lng).t('home.wwwmTitle'),
       backButton: false,
     })
   })

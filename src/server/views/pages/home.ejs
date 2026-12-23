@@ -149,6 +149,46 @@
     }
     @media (max-width: 768px) { .rooms-cta { grid-template-columns: 1fr; } }
 
+    .activity-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .activity-link {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 8px;
+        min-width: 132px;
+        max-width: 180px;
+        padding: 12px 16px;
+        border-radius: 14px;
+        color: #fff;
+        text-align: center;
+        text-decoration: none;
+        transition: background-color 180ms ease;
+    }
+    .activity-link:hover {
+        color: #fff;
+        text-decoration: none;
+        background: rgba(255,255,255,0.06);
+    }
+    .activity-link:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(var(--main-color-rgb), 0.35);
+    }
+    .activity-icon {
+        display: block;
+        width: 78px;
+        height: 78px;
+        object-fit: contain;
+    }
+    .activity-label {
+        font-weight: 600;
+        line-height: 1.25;
+    }
+
     /* Segmented pill control for link group */
     .segmented-control {
         display: inline-flex;
@@ -224,6 +264,29 @@
         <a class="segment" href="/highscore"><%= t('leaderboard') %></a>
         <a class="segment text-nowrap" href="/highscore?sort=new"><%= t('showRecent') %></a>
     </div>
+</div>
+
+<%
+const activities = [
+    {
+        href: '/wer-wird-wort-millionaer',
+        icon: '/wwwm.png',
+        label: t('wwwmTitle'),
+    },
+]
+%>
+
+<h2 class="section-title" style="margin-top: 108px;"><span><%= t('games') %></span></h2>
+
+<div class="activity-row mt-3">
+    <% for (const activity of activities) { %>
+        <a class="activity-link" href="<%= activity.href %>">
+            <img class="activity-icon" src="<%= activity.icon %>" alt="<%= activity.label ? '' : t('games') %>">
+            <% if (activity.label) { %>
+                <span class="activity-label"><%= activity.label %></span>
+            <% } %>
+        </a>
+    <% } %>
 </div>
 
 <% if (locale == 'de') { %>

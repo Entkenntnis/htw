@@ -79,6 +79,10 @@ export async function renderPage(App, req, res, opts) {
 
   const user = (typeof opts == 'object' && opts.user) || req.user
   const backHref = (typeof opts == 'object' && opts.backHref) || '/'
+  const backMode =
+    typeof opts == 'object' && opts.backMode === 'history' && App.config.historyBack
+      ? 'history'
+      : 'fixed'
   const props = (typeof opts == 'object' && opts.props) || {}
 
   // REMARK: take heading option, otherwise translate it
@@ -151,6 +155,7 @@ export async function renderPage(App, req, res, opts) {
     heading,
     content,
     backHref,
+    backMode,
     mainColor,
     bodyClass,
   })

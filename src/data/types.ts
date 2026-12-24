@@ -443,6 +443,7 @@ export type RenderPageOptions =
       page: string
       user?: UserModel
       backHref?: string
+      backMode?: 'fixed' | 'history'
       props?: object
       heading?: string
       title?: string

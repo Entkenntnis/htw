@@ -11,7 +11,8 @@ export function setupWWWM(App) {
     renderPage(App, req, res, {
       page: req.lng == 'de' ? 'wwwm' : 'wwwm_en',
       heading: App.i18n.get(req.lng).t('home.wwwmTitle'),
-      backButton: false,
+      backHref: '/',
+      backMode: 'history',
     })
   })
 

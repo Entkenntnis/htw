@@ -45,7 +45,7 @@
         <h2><%= heading %></h2>
       <% } %>
       
-      <% if (backButton) { %><p style="margin-top: 24px; margin-bottom:48px;"><a href="<%-backHref%>" id="back-button"><%= t('challenge.back') %></a></p><% } %>
+      <% if (backButton) { %><p style="margin-top: 24px; margin-bottom:48px;"><a href="<%-backHref%>" id="back-button"<% if (backMode === 'history') { %> onclick="historyBack(event)"<% } %>><%= t('challenge.back') %></a></p><% } %>
       <% const contentHtml = content ? content : include(pagePath, {props, t, user, App}) %>
     <% if (!outsideOfContainer) { %>
       <%- contentHtml %>

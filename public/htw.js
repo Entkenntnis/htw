@@ -1,3 +1,47 @@
+const allowedBackSources = new Set(['/', '/map'])
+
+function isAllowedBackSource(url) {
+  if (!url) return false
+
+  try {
+    const previous = new URL(url, location.origin)
+    return (
+      previous.origin === location.origin &&
+      allowedBackSources.has(previous.pathname)
+    )
+  } catch {
+    return false
+  }
+}
+
+function hasAllowedPreviousPage() {
+  if (window.navigation?.entries) {
+    const entries = window.navigation.entries()
+    const index = window.navigation.currentEntry?.index ?? -1
+    const previous = entries[index - 1]
+    return isAllowedBackSource(previous?.url)
+  }
+
+  return history.length > 1 && isAllowedBackSource(document.referrer)
+}
+
+function historyBack(event) {
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey ||
+    !hasAllowedPreviousPage()
+  ) {
+    return
+  }
+
+  event.preventDefault()
+  history.back()
+}
+
 function goBack(event, url) {
   if (document.referrer && document.referrer.includes(url)) {
     window.history.back()

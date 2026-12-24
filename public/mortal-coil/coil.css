@@ -1,3 +1,7 @@
+h2 {
+  scroll-margin-top: 24px;
+}
+
 #coilframe {
   background-color: #888888;
   width: 710px;

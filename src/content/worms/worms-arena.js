@@ -405,14 +405,12 @@ export function setupWormsArena(App) {
 
   App.express.get_async_fix('/worms/arena', async (req, res) => {
     const user = req.user
-    if (!user) {
-      res.redirect('/')
-      return
-    }
 
     // only one match per person in the queue: while it waits or runs, the
     // overview links to it and no new match can be started
-    const ownMatch = await App.wormsData.getOpenMatchForUser(user.id)
+    const ownMatch = user
+      ? await App.wormsData.getOpenMatchForUser(user.id)
+      : null
 
     const liveMeta = liveMatch
       ? await App.wormsData.getMatch(liveMatch.matchId)
@@ -527,15 +525,17 @@ export function setupWormsArena(App) {
 
     botData.sort((a, b) => b.elo - a.elo)
 
-    const ownBots = await App.wormsData.getBotsForUser(user.id)
+    const ownBots = user ? await App.wormsData.getBotsForUser(user.id) : []
 
     // find out number of matches in last 24h from this player, only the time
     // is needed, not the replays
     const since24h = App.moment().subtract(24, 'hours').valueOf()
 
-    const matchesInTheLast24h = await App.wormsData.getMatchesForUser(user.id, {
-      since: since24h,
-    })
+    const matchesInTheLast24h = user
+      ? await App.wormsData.getMatchesForUser(user.id, {
+          since: since24h,
+        })
+      : []
 
     req.session.lastWormsTab = 'arena'
 
@@ -594,7 +594,7 @@ export function setupWormsArena(App) {
           medal: bot.medal,
           rainbow: bot.rainbow,
           username: bot.username,
-          isOwn: bot.userid == user.id,
+          isOwn: !!user && bot.userid == user.id,
           elo: Math.round(bot.elo),
           wins: bot.wins,
           losses: bot.losses,
@@ -607,7 +607,8 @@ export function setupWormsArena(App) {
         })),
         matchCount24h: matchesInTheLast24h.length,
         limitUntil,
-        canChallenge: !ownMatch,
+        loggedIn: !!user,
+        canChallenge: !!user && !ownMatch,
       },
     })
   })
@@ -750,10 +751,6 @@ export function setupWormsArena(App) {
     safeRoute(async (req, res) => {
       const t = getWormsTranslator(App, req)
       const user = req.user
-      if (!user) {
-        res.redirect('/')
-        return
-      }
 
       // match id
       const matchId = req.query.id ? parseInt(req.query.id.toString()) : NaN
@@ -774,9 +771,9 @@ export function setupWormsArena(App) {
           ? null
           : await App.wormsData.getBot(match.greenBotId)
 
+      const isOwner = !!user && match.userId == user.id
       const canCancel =
-        match.userId == user.id &&
-        (match.status == 'pending' || match.status == 'running')
+        isOwner && (match.status == 'pending' || match.status == 'running')
       const pending = match.status == 'pending'
 
       renderPage(App, req, res, {
@@ -793,9 +790,7 @@ export function setupWormsArena(App) {
           matchStatus: match.status,
           wormerMessages: wormerMessages(t),
           replayUrl:
-            '/worms/arena/replay?id=' +
-            match.id +
-            (match.userId == user.id ? '&msg=done' : ''),
+            '/worms/arena/replay?id=' + match.id + (isOwner ? '&msg=done' : ''),
         },
       })
     })
@@ -898,12 +893,6 @@ export function setupWormsArena(App) {
     '/worms/arena/poll-match',
     safeRoute(async (req, res) => {
       const t = getWormsTranslator(App, req)
-      const user = req.user
-      if (!user) {
-        res.redirect('/')
-        return
-      }
-
       const matchId = req.query.id ? parseInt(req.query.id.toString()) : NaN
 
       const match = await App.wormsData.getMatch(matchId)

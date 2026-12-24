@@ -153,6 +153,9 @@ export function setupWormsBasic(App) {
   App.express.get(
     '/worms',
     safeRoute(async (req, res) => {
+      if (!req.user) {
+        App.event.create('worms-guest', -1)
+      }
       const lastWormsTab = req.session.lastWormsTab ?? 'two-player'
       res.redirect('/worms/' + lastWormsTab)
     })

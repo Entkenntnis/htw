@@ -580,41 +580,43 @@
       setStatus(de ? 'gelöst' : 'solved')
       return
     }
-    if (startIdx >= 0) {
-      const dirs = openNeighbors(cur)
-      if (dirs.length === 0) {
-        setStatus(
-          de
-            ? 'UNLÖSBAR, keine Bewegung mehr möglich'
-            : 'UNSOLVABLE, no movement possible'
-        )
-        return
-      }
-      if (floodCount(dirs[0]) < unvisited) {
-        setStatus(
-          de
-            ? 'UNLÖSBAR, nicht mehr zusammenhängend'
-            : 'UNSOLVABLE, board is split'
-        )
-        return
-      }
-      const { count, at } = deadEnds(cur)
-      if (count === 1) {
-        const c = at % W
-        const r = (at / W) | 0
-        setStatus(
-          de ? `Ende muss bei (${c}|${r}) sein` : `End must be at (${c}|${r})`
-        )
-        return
-      }
-      if (count > 1) {
-        setStatus(
-          de
-            ? `UNLÖSBAR, es gibt ${count} Sackgassen`
-            : `UNSOLVABLE, there are ${count} deadens`
-        )
-        return
-      }
+    if (startIdx < 0) {
+      setStatus(de ? 'Wähle Startpunkt' : 'Choose start')
+      return
+    }
+    const dirs = openNeighbors(cur)
+    if (dirs.length === 0) {
+      setStatus(
+        de
+          ? 'UNLÖSBAR, keine Bewegung mehr möglich'
+          : 'UNSOLVABLE, no movement possible'
+      )
+      return
+    }
+    if (floodCount(dirs[0]) < unvisited) {
+      setStatus(
+        de
+          ? 'UNLÖSBAR, nicht mehr zusammenhängend'
+          : 'UNSOLVABLE, board is split'
+      )
+      return
+    }
+    const { count, at } = deadEnds(cur)
+    if (count === 1) {
+      const c = at % W
+      const r = (at / W) | 0
+      setStatus(
+        de ? `Ende muss bei (${c}|${r}) sein` : `End must be at (${c}|${r})`
+      )
+      return
+    }
+    if (count > 1) {
+      setStatus(
+        de
+          ? `UNLÖSBAR, es gibt ${count} Sackgassen`
+          : `UNSOLVABLE, there are ${count} deadens`
+      )
+      return
     }
     setStatus(unvisited + (de ? ' unbesucht' : ' unvisited'))
   }

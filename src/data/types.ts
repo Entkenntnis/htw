@@ -403,6 +403,7 @@ interface SessionData {
     | 'your-bots'
     | 'guide'
   lastWormsBotId?: number
+  mortalCoilLastLevel?: number
   ssoVerifier?: string
   ssoIss?: string
   sso_sid?: string

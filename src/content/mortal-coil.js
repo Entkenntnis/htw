@@ -178,37 +178,53 @@ export function setupMortalCoil(App) {
       level = 0
     }
 
-    if (
+    const hasRequestedLevel =
       !isNaN(queryLevel) &&
       queryLevel.toString() === req.query.level &&
       queryLevel >= 0 &&
       queryLevel <= playerLevel
-    ) {
+
+    if (!user && !hasRequestedLevel && req.query.level === undefined) {
+      const lastLevel = req.session.mortalCoilLastLevel
+      if (
+        typeof lastLevel === 'number' &&
+        Number.isInteger(lastLevel) &&
+        lastLevel >= 0 &&
+        lastLevel <= playerLevel &&
+        lastLevel !== level
+      ) {
+        return res.redirect('/mortal-coil/?level=' + lastLevel)
+      }
+    }
+
+    if (hasRequestedLevel) {
       level = queryLevel
+    }
+
+    if (!user) {
+      req.session.mortalCoilLastLevel = level
     }
 
     const stringsDe = {
       back: 'zurück',
       statistics: 'Statistik',
-      description:
-        'Klicke, um deine Startposition zu bestimmen. Nachfolgende Klicks bewegen dich, bis du auf eine Wand triffst. Versuche, das ganze Spielfeld abzudecken.',
       jump: 'springe zu Level',
       restart: 'Neustart',
       undo: 'Rückgängig',
       nextLevel: 'Zum nächsten Level',
       autocomplete: 'Vorschläge',
+      tutorial: 'Tutorial starten',
     }
 
     const stringsEn = {
       back: 'back',
       statistics: 'Statistics',
-      description:
-        'Click to place your starting position. Subsequent clicks move until you hit something. Try to cover the whole board with your coil.',
       jump: 'jump to level',
       restart: 'Restart',
       undo: 'Undo',
       nextLevel: 'Go to next level',
       autocomplete: 'Suggestions',
+      tutorial: 'Start tutorial',
     }
 
     const strings = req.lng == 'de' ? stringsDe : stringsEn
@@ -224,17 +240,11 @@ export function setupMortalCoil(App) {
           strings.statistics
         }</a> <span style="display: inline-block; margin-left:8px; margin-right: 8px; color: #313131">•</span> <span style="cursor:pointer;color:gray;" id="jump">${
           strings.jump
-        } ...</span></p>
-
-        ${
+        } ...</span>${
           level == 0
-            ? `
-
-          <p>${strings.description}
-          </p>
-        `
+            ? ` <button type="button" class="mc-tut-cta" id="coil-tutorial-open">▶ ${strings.tutorial}</button>`
             : ''
-        }
+        }</p>
 
         <!--
           Bot access:
@@ -245,7 +255,7 @@ export function setupMortalCoil(App) {
             with moves as the text body (U/D/L/R). Each move slides until it hits a wall.
         -->
 
-        <script>var maxLevel = ${maxLevel};var token = "${token}"; var level = ${level}; var width = ${
+        <script>var maxLevel = ${maxLevel};var token = "${token}"; var level = ${level}; var levelExplicit = ${hasRequestedLevel}; var width = ${
           levelData.width
         }; var height = ${levelData.height}; var boardPacked = "${levelData.packed.toString(
           'base64'
@@ -281,9 +291,9 @@ export function setupMortalCoil(App) {
             </div>
             <div style="position:absolute; right:24px; bottom: 4px; color: lightgray">
               <span id="coord_display" style="margin-right: 15px; font-family: monospace;"></span>
-              ${
+              <span style="display:none;">${
                 strings.autocomplete
-              }: <strong id="autocomplete_toggle" style="cursor:pointer;user-select:none;text-decoration:underline;"></strong>
+              }: <strong id="autocomplete_toggle" style="cursor:pointer;user-select:none;text-decoration:underline;"></strong></span>
             </div>
         </div>
 
@@ -302,8 +312,9 @@ export function setupMortalCoil(App) {
           })
         </script>
 
-        <link rel="stylesheet" href="/mortal-coil/coil.css?v=3" />
-        <script src="/mortal-coil/coil.js?v=4"></script>
+        <link rel="stylesheet" href="/mortal-coil/coil.css?v=7" />
+        <script src="/mortal-coil/coil.js?v=6"></script>
+        <script src="/mortal-coil/tutorial.js?v=6"></script>
       `,
     })
   })

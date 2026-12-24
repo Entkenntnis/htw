@@ -22,7 +22,7 @@ export function renderNavigation(active, req, App) {
   </style>
   <ul class="nav nav-tabs worms-nav" id="worms-nav" style="margin-bottom: 24px;">
     <li class="nav-item">
-      <a class="nav-link" style="color: var(--main-color); border: none;" href="/map">${t('worms.navigation.back')}</a>
+      <a class="nav-link" style="color: var(--main-color); border: none;" href="/map" onclick="historyBack(event)">${t('worms.navigation.back')}</a>
     </li>
     <li class="nav-item">
       <a class="nav-link${active == 0 ? ' active' : ''}" href="/worms/two-player">${t('worms.navigation.twoPlayer')}</a>

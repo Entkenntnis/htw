@@ -21,6 +21,7 @@ export function setupHtw(App) {
   App.express.get('/links', (req, res) => {
     renderPage(App, req, res, {
       page: 'links',
+      backMode: 'history',
     })
   })
 

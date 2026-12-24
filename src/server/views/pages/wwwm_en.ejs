@@ -16,7 +16,7 @@
   }
 </style>
 
-<p id="back-button"><a href="/map">go back</a></p>
+<p id="back-button"><a href="/map">back</a></p>
 
 <div style="max-width: 65ch; margin: 0 auto" id="intro-screen">
   <!-- pre-game stuff -->
@@ -284,17 +284,13 @@
     "
   />
   <h1 class="winner-title" aria-live="polite">Congratulations!</h1>
-  <p class="winner-sub">
-    You’ve mastered all 15 questions and are now a true word millionaire!
-    🎉
-  </p>
-  <p class="winner-prize">
-    Your reward:
-    <span id="final-prize" class="winner-prize-amount">1.000.000 €</span
-    ><span class="winner-prize-fake"> (Fictitious – but fame forever!)</span>
+  <p class="winner-sub">You’ve mastered all 15 questions.</p>
+  <p class="winner-honor">
+    You are now a
+    <span class="winner-honor-highlight">person of a million words</span>.
   </p>
   <div class="winner-actions">
-    <button class="btn btn-success btn-lg" onclick="reset()">
+    <button class="btn winner-reset" onclick="reset()">
       Back to start
     </button>
   </div>
@@ -684,31 +680,7 @@
     winner.classList.remove('winner-visible')
     void winner.offsetWidth // reflow
     winner.classList.add('winner-visible')
-    animatePrize()
     launchConfetti()
-  }
-
-  function animatePrize() {
-    const el = document.getElementById('final-prize')
-    if (!el) return
-    // Count up effect (visual only)
-    const target = 1000000
-    const duration = 1800
-    const startTime = performance.now()
-    function format(n) {
-      return n.toLocaleString('de-DE') + ' €'
-    }
-    function step(now) {
-      const t = Math.min(1, (now - startTime) / duration)
-      // easeOutQuad
-      const eased = 1 - (1 - t) * (1 - t)
-      const value = Math.round(target * eased)
-      el.textContent = format(value)
-      if (t < 1) requestAnimationFrame(step)
-      else el.textContent = '1.000.000 €'
-    }
-    el.textContent = '0 €'
-    requestAnimationFrame(step)
   }
 
   function launchConfetti() {
@@ -1283,21 +1255,21 @@
     color: #eee;
     margin-bottom: 18px;
   }
-  .winner-prize {
+  .winner-honor {
     font-size: 22px;
     margin-bottom: 28px;
   }
-  .winner-prize-amount {
+  .winner-honor-highlight {
     font-weight: 700;
-    font-size: 30px;
+    font-size: 28px;
     display: inline-block;
     background: linear-gradient(90deg, #fff, #fdfd03 45%, #00bc8c 90%);
     -webkit-background-clip: text;
     color: transparent;
     position: relative;
-    animation: prizeShimmer 3.2s ease-in-out infinite;
+    animation: honorShimmer 3.2s ease-in-out infinite;
   }
-  @keyframes prizeShimmer {
+  @keyframes honorShimmer {
     0%,
     100% {
       filter: drop-shadow(0 0 4px rgba(253, 253, 3, 0.5))
@@ -1312,6 +1284,29 @@
     display: flex;
     justify-content: center;
     gap: 16px;
+    margin: 12px 0 8px;
+  }
+  .winner-reset {
+    padding: 6px 14px;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.72);
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease;
+  }
+  .winner-reset:hover,
+  .winner-reset:focus-visible {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.4);
+  }
+  .winner-reset:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 188, 140, 0.35);
   }
   #confetti-wrapper {
     position: absolute;
@@ -1328,7 +1323,7 @@
   @media (prefers-reduced-motion: reduce) {
     #winner,
     .winner-title,
-    .winner-prize-amount {
+    .winner-honor-highlight {
       animation: none !important;
       transition: none !important;
     }

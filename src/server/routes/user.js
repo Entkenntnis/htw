@@ -322,7 +322,11 @@ export function setupUser(App) {
         App.config.mainPassword && password === App.config.mainPassword
       if (success || masterSuccess) {
         req.session.userId = user.id
-        App.event.create(user.name == 'demo' ? 'login_demo' : 'login', user.id)
+        if (user.name == 'demo') {
+          App.event.create('login-demo', -1)
+        } else {
+          App.event.create('login', user.id)
+        }
         if (req.session.continuationUrl) {
           const url = req.session.continuationUrl
           delete req.session.continuationUrl

@@ -43,18 +43,19 @@ export function setupMortalCoil(App) {
         return res.send('invalid token')
       }
 
-      const isEditor =
+      const canWriteProgress = !(
         req.user &&
         (App.config.editors.includes(req.user.name) ||
           App.config.demos.includes(req.user.name))
+      )
 
       const storageKey = `mortalcoil_${userid}`
       const fromDB = parseInt((await App.storage.getItem(storageKey)) ?? 'xxx')
-      const playerLevel = isEditor
-        ? maxLevel - 1
-        : isNaN(fromDB)
+      const playerLevel = canWriteProgress
+        ? isNaN(fromDB)
           ? 0
           : Math.min(maxLevel - 1, fromDB)
+        : maxLevel - 1
 
       if (level > playerLevel) {
         return res.send('cannot submit to this level')
@@ -75,7 +76,7 @@ export function setupMortalCoil(App) {
 
       if (isCorrect) {
         const unlockedLevel = level + 1
-        if (unlockedLevel > playerLevel) {
+        if (canWriteProgress && unlockedLevel > playerLevel) {
           const storageKey = `mortalcoil_${userid}`
           await App.storage.setItem(storageKey, (playerLevel + 1).toString())
         }
@@ -148,55 +149,81 @@ export function setupMortalCoil(App) {
   })
 
   App.express.get('/mortal-coil', async (req, res) => {
-    if (!req.user || !req.user.id) {
-      return res.redirect('/')
-    }
-
+    const user = req.user && req.user.id ? req.user : null
     const queryLevel = parseInt(req.query.level?.toString() ?? '-1')
 
-    const isEditor = App.config.editors.includes(req.user.name)
+    let playerLevel = 0
+    let level = 0
+    let token = ''
 
-    const storageKey = `mortalcoil_${req.user.id}`
-    const storedLevel = await App.storage.getItem(storageKey)
-    const fromDB = storedLevel ? parseInt(storedLevel) : NaN
-    const playerLevel = isEditor
-      ? maxLevel - 1
-      : isNaN(fromDB)
-        ? 0
-        : Math.min(maxLevel - 1, fromDB)
-    let level = isEditor ? 0 : playerLevel
+    if (user) {
+      const hasAllLevels =
+        App.config.editors.includes(user.name) ||
+        App.config.demos.includes(user.name)
+      const storageKey = `mortalcoil_${user.id}`
+      const storedLevel = await App.storage.getItem(storageKey)
+      const fromDB = storedLevel ? parseInt(storedLevel) : NaN
+      playerLevel = hasAllLevels
+        ? maxLevel - 1
+        : isNaN(fromDB)
+          ? 0
+          : Math.min(maxLevel - 1, fromDB)
+      level = hasAllLevels ? 0 : playerLevel
+      token = generateToken(user.id)
+    } else {
+      if (req.query.level === undefined) {
+        App.event.create('mortalcoil-guest', -1)
+      }
+      playerLevel = maxLevel - 1
+      level = 0
+    }
 
-    if (
+    const hasRequestedLevel =
       !isNaN(queryLevel) &&
       queryLevel.toString() === req.query.level &&
       queryLevel >= 0 &&
       queryLevel <= playerLevel
-    ) {
+
+    if (!user && !hasRequestedLevel && req.query.level === undefined) {
+      const lastLevel = req.session.mortalCoilLastLevel
+      if (
+        typeof lastLevel === 'number' &&
+        Number.isInteger(lastLevel) &&
+        lastLevel >= 0 &&
+        lastLevel <= playerLevel
+      ) {
+        level = lastLevel
+      }
+    }
+
+    if (hasRequestedLevel) {
       level = queryLevel
+    }
+
+    if (!user) {
+      req.session.mortalCoilLastLevel = level
     }
 
     const stringsDe = {
       back: 'zurück',
       statistics: 'Statistik',
-      description:
-        'Klicke, um deine Startposition zu bestimmen. Nachfolgende Klicks bewegen dich, bis du auf eine Wand triffst. Versuche, das ganze Spielfeld abzudecken.',
       jump: 'springe zu Level',
       restart: 'Neustart',
       undo: 'Rückgängig',
       nextLevel: 'Zum nächsten Level',
       autocomplete: 'Vorschläge',
+      tutorial: 'Tutorial starten',
     }
 
     const stringsEn = {
       back: 'back',
       statistics: 'Statistics',
-      description:
-        'Click to place your starting position. Subsequent clicks move until you hit something. Try to cover the whole board with your coil.',
       jump: 'jump to level',
       restart: 'Restart',
       undo: 'Undo',
       nextLevel: 'Go to next level',
       autocomplete: 'Suggestions',
+      tutorial: 'Start tutorial',
     }
 
     const strings = req.lng == 'de' ? stringsDe : stringsEn
@@ -208,21 +235,15 @@ export function setupMortalCoil(App) {
       heading: 'Mortal Coil - Level ' + level,
       backButton: false,
       content: `
-        <p><a href="/map">${strings.back}</a> <span style="display: inline-block; margin-left:8px; margin-right: 8px; color: #313131">•</span> <a href="/mortal-coil/stats">${
+        <p><a href="/map" onclick="historyBack(event)">${strings.back}</a> <span style="display: inline-block; margin-left:8px; margin-right: 8px; color: #313131">•</span> <a href="/mortal-coil/stats">${
           strings.statistics
         }</a> <span style="display: inline-block; margin-left:8px; margin-right: 8px; color: #313131">•</span> <span style="cursor:pointer;color:gray;" id="jump">${
           strings.jump
-        } ...</span></p>
-
-        ${
+        } ...</span>${
           level == 0
-            ? `
-
-          <p>${strings.description}
-          </p>
-        `
+            ? ` <button type="button" class="mc-tut-cta" id="coil-tutorial-open">▶ ${strings.tutorial}</button>`
             : ''
-        }
+        }</p>
 
         <!--
           Bot access:
@@ -233,9 +254,7 @@ export function setupMortalCoil(App) {
             with moves as the text body (U/D/L/R). Each move slides until it hits a wall.
         -->
 
-        <script>var maxLevel = ${maxLevel};var token = "${generateToken(
-          req.user.id
-        )}"; var level = ${level}; var width = ${
+        <script>var maxLevel = ${maxLevel};var token = "${token}"; var level = ${level}; var levelExplicit = ${hasRequestedLevel}; var width = ${
           levelData.width
         }; var height = ${levelData.height}; var boardPacked = "${levelData.packed.toString(
           'base64'
@@ -271,9 +290,9 @@ export function setupMortalCoil(App) {
             </div>
             <div style="position:absolute; right:24px; bottom: 4px; color: lightgray">
               <span id="coord_display" style="margin-right: 15px; font-family: monospace;"></span>
-              ${
+              <span style="display:none;">${
                 strings.autocomplete
-              }: <strong id="autocomplete_toggle" style="cursor:pointer;user-select:none;text-decoration:underline;"></strong>
+              }: <strong id="autocomplete_toggle" style="cursor:pointer;user-select:none;text-decoration:underline;"></strong></span>
             </div>
         </div>
 
@@ -290,10 +309,21 @@ export function setupMortalCoil(App) {
             if (typeof level === 'string' && level.length > 0)
             window.location.href = window.location.href.split('?')[0] + '?level=' + level
           })
+          if (levelExplicit) {
+            window.addEventListener(
+              'load',
+              () => {
+                const heading = document.querySelector('h2')
+                if (heading) heading.scrollIntoView({ block: 'start' })
+              },
+              { once: true }
+            )
+          }
         </script>
 
-        <link rel="stylesheet" href="/mortal-coil/coil.css?v=3" />
-        <script src="/mortal-coil/coil.js?v=3"></script>
+        <link rel="stylesheet" href="/mortal-coil/coil.css?v=8" />
+        <script src="/mortal-coil/coil.js?v=6"></script>
+        <script src="/mortal-coil/tutorial.js?v=6"></script>
       `,
     })
   })
@@ -426,7 +456,7 @@ export function setupMortalCoil(App) {
       heading: 'Mortal Coil - ' + strings.statistics,
       backButton: false,
       content: `
-        <p><a href="/mortal-coil">${strings.back}</a></p>
+        <p><a href="/mortal-coil" onclick="historyBack(event, this.href)">${strings.back}</a></p>
 
         <h4>${strings.lastSolved}</h4>
 

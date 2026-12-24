@@ -403,6 +403,7 @@ interface SessionData {
     | 'your-bots'
     | 'guide'
   lastWormsBotId?: number
+  mortalCoilLastLevel?: number
   ssoVerifier?: string
   ssoIss?: string
   sso_sid?: string
@@ -443,6 +444,7 @@ export type RenderPageOptions =
       page: string
       user?: UserModel
       backHref?: string
+      backMode?: 'fixed' | 'history'
       props?: object
       heading?: string
       title?: string

@@ -8,7 +8,7 @@ export function setupStaticPages(App) {
     if (req.user) {
       App.event.create('view-contact', req.user.id)
     }
-    renderPage(App, req, res, { page: 'contact' })
+    renderPage(App, req, res, { page: 'contact', backMode: 'history' })
   })
 
   App.express.get('/privacy', async (req, res) => {
@@ -34,7 +34,7 @@ export function setupStaticPages(App) {
         return `<p>Dein Account nimmt aktuell an Experimenten teil. Über <a href="/experiments/disable">diesen Link</a> kannst du die Teilnahme an Experimenten beenden.</p>`
       })()
     )
-    renderPage(App, req, res, { page: 'privacy', content })
+    renderPage(App, req, res, { page: 'privacy', content, backMode: 'history' })
   })
 
   App.express.get('/experiments/disable', async (req, res) => {

@@ -529,8 +529,17 @@ export function setupLiveAnalyze(App) {
     // Prepare sorted rows by total desc
     const tableRows = [...byKey.entries()]
       .map(([key, agg]) => {
-        const userCount = agg.users.size
-        const avg = userCount > 0 ? agg.total / userCount : 0
+        const onlyGuest = agg.users.size === 1 && agg.users.has(-1)
+        const userCount = onlyGuest ? '--' : agg.users.size
+        const avg = onlyGuest
+          ? '--'
+          : (agg.users.size > 0 ? agg.total / agg.users.size : 0).toLocaleString(
+              'de-DE',
+              {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              }
+            )
         return { key, userCount, avg, total: agg.total }
       })
       .sort((a, b) => b.total - a.total)
@@ -573,13 +582,7 @@ export function setupLiveAnalyze(App) {
           <td class="mono" style="padding: 3px 9px"><code>${escapeHTML(r.key)}<code></td>
           <td style="text-align: right; padding: 3px 9px">${r.total}</td>
           <td style="text-align: right; padding: 3px 9px">${r.userCount}</td>
-          <td style="text-align: right; padding: 3px 9px">${r.avg.toLocaleString(
-            'de-DE',
-            {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            }
-          )}</td>
+          <td style="text-align: right; padding: 3px 9px">${r.avg}</td>
         </tr>`
         )
         .join('')}

@@ -69,8 +69,20 @@ export function setupWormsManagement(App) {
       const t = getWormsTranslator(App, req)
       const user = req.user
       if (!user) {
-        res.redirect('/')
-        return
+        req.session.lastWormsTab = 'your-bots'
+        return renderPage(App, req, res, {
+          page: 'worms-drafts',
+          heading: 'Worms',
+          backButton: false,
+          content: `
+            ${renderNavigation(3, req, App)}
+
+            <p>${t('worms.management.guestInvite_', {
+              login: `<a href="/">${t('worms.management.loginLink')}</a>`,
+              register: `<a href="/register">${t('worms.management.registerLink')}</a>`,
+            })}</p>
+          `,
+        })
       }
 
       if (App.config.demos.includes(user.name)) {

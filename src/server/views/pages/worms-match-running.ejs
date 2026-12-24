@@ -183,7 +183,11 @@
     if (ended) return
     statusEl.innerText = texts.connectionLost
     // refused by the server: socket.io does not try again by itself
-    if (!socket.active && err.message != 'not logged in') {
+    if (
+      !socket.active &&
+      err.message != 'not logged in' &&
+      err.message != 'missing session'
+    ) {
       setTimeout(() => socket.connect(), 5000)
     }
   })

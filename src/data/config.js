@@ -100,7 +100,6 @@ export const appConfig = {
   prefixPlaceholder: '{{PREFIX}}',
   scoreMode: 'distance',
   assetsMaxAge: '2d',
-  historyBack: true,
   tokenSecret: secrets('config_token_secret'),
   rateLimit: {
     enabled: true,

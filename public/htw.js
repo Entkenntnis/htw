@@ -1,17 +1,49 @@
-function goBack(event, url) {
-  if (document.referrer && document.referrer.includes(url)) {
-    window.history.back()
-    // on js heavy pages, this may take some time
-    event.preventDefault()
-    setTimeout(() => {
-      // Fallback in case history.back() fails
-      if (document.location.pathname !== url) {
-        window.location.href = url
-      }
-    }, 400)
-  } else {
-    window.location.href = url
+const defaultAllowedBackSources = ['/', '/map']
+
+function hasAllowedPreviousPage(allowedSource) {
+  let previousUrl = null
+  if (window.navigation?.entries) {
+    const index = window.navigation.currentEntry?.index ?? -1
+    previousUrl = window.navigation.entries()[index - 1]?.url
+  } else if (history.length > 1) {
+    previousUrl = document.referrer
   }
+
+  if (!previousUrl) return false
+
+  try {
+    const previous = new URL(previousUrl, location.origin)
+    if (previous.origin !== location.origin) return false
+
+    if (allowedSource) {
+      const allowed = new URL(allowedSource, location.origin)
+      return (
+        allowed.origin === location.origin &&
+        previous.pathname === allowed.pathname
+      )
+    }
+
+    return defaultAllowedBackSources.includes(previous.pathname)
+  } catch {
+    return false
+  }
+}
+
+function historyBack(event, allowedSource) {
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey ||
+    !hasAllowedPreviousPage(allowedSource)
+  ) {
+    return
+  }
+
+  event.preventDefault()
+  history.back()
 }
 
 function showSource() {

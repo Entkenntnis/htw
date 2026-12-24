@@ -77,7 +77,12 @@
   <img src="/worms/arena.jpg" style="max-width: 100%; height: auto;">
 </div>
 
-<% if (props.ownBots.length === 0) { %>
+<% if (!props.loggedIn) { %>
+  <p><%- t('worms.arena.guestNoBots_', {
+    login: `<a href="/">${t('worms.arena.loginLink')}</a>`,
+    register: `<a href="/register">${t('worms.arena.registerLink')}</a>`,
+  }) %></p>
+<% } else if (props.ownBots.length === 0) { %>
   <p><%= t('worms.arena.noBots') %></p>
 <% } else if (props.matchCount24h >= 50) { %>
   <p><%= t('worms.arena.limitReached', { until: props.limitUntil }) %></p>
@@ -120,7 +125,7 @@
         </td>
         <td><%= bot.elo %></td>
         <td>
-          <% if (!bot.isOwn) { %>
+          <% if (props.loggedIn && !bot.isOwn) { %>
           <form action="/worms/arena/start-match" method="POST" style="display: inline;" class="challenge-form">
             <input type="hidden" name="opponent" value="<%= bot.id %>">
             <button type="submit" class="btn btn-sm btn-warning challenge-button" style="margin-top: -4px; visibility: hidden;" id="challenge-<%= bot.id %>"><%= t('worms.arena.challenge') %></button>

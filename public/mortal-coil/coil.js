@@ -580,41 +580,43 @@
       setStatus(de ? 'gelöst' : 'solved')
       return
     }
-    if (startIdx >= 0) {
-      const dirs = openNeighbors(cur)
-      if (dirs.length === 0) {
-        setStatus(
-          de
-            ? 'UNLÖSBAR, keine Bewegung mehr möglich'
-            : 'UNSOLVABLE, no movement possible'
-        )
-        return
-      }
-      if (floodCount(dirs[0]) < unvisited) {
-        setStatus(
-          de
-            ? 'UNLÖSBAR, nicht mehr zusammenhängend'
-            : 'UNSOLVABLE, board is split'
-        )
-        return
-      }
-      const { count, at } = deadEnds(cur)
-      if (count === 1) {
-        const c = at % W
-        const r = (at / W) | 0
-        setStatus(
-          de ? `Ende muss bei (${c}|${r}) sein` : `End must be at (${c}|${r})`
-        )
-        return
-      }
-      if (count > 1) {
-        setStatus(
-          de
-            ? `UNLÖSBAR, es gibt ${count} Sackgassen`
-            : `UNSOLVABLE, there are ${count} deadens`
-        )
-        return
-      }
+    if (startIdx < 0) {
+      setStatus(de ? 'Wähle Startpunkt' : 'Choose start')
+      return
+    }
+    const dirs = openNeighbors(cur)
+    if (dirs.length === 0) {
+      setStatus(
+        de
+          ? 'UNLÖSBAR, keine Bewegung mehr möglich'
+          : 'UNSOLVABLE, no movement possible'
+      )
+      return
+    }
+    if (floodCount(dirs[0]) < unvisited) {
+      setStatus(
+        de
+          ? 'UNLÖSBAR, nicht mehr zusammenhängend'
+          : 'UNSOLVABLE, board is split'
+      )
+      return
+    }
+    const { count, at } = deadEnds(cur)
+    if (count === 1) {
+      const c = at % W
+      const r = (at / W) | 0
+      setStatus(
+        de ? `Ende muss bei (${c}|${r}) sein` : `End must be at (${c}|${r})`
+      )
+      return
+    }
+    if (count > 1) {
+      setStatus(
+        de
+          ? `UNLÖSBAR, es gibt ${count} Sackgassen`
+          : `UNSOLVABLE, there are ${count} deadens`
+      )
+      return
     }
     setStatus(unvisited + (de ? ' unbesucht' : ' unvisited'))
   }
@@ -859,7 +861,25 @@
   document.getElementById('coilrestart').addEventListener('click', restart)
   document.getElementById('coilundo').addEventListener('click', undo)
 
+  function goToNextLevel() {
+    if (level >= maxLevel - 1) {
+      alert(
+        de
+          ? 'Du hast alle Level abgeschlossen.'
+          : 'You have completed all levels.'
+      )
+    } else {
+      window.location.href =
+        window.location.href.split('?')[0] + '?level=' + (level + 1)
+    }
+  }
+
   continueBtn.addEventListener('click', async function () {
+    // guests can play all levels without saving progress
+    if (typeof HTW_GUEST !== 'undefined' && HTW_GUEST) {
+      goToNextLevel()
+      return
+    }
     try {
       const res = await fetch(
         `/mortal-coil/submit?level=${level}&x=${startIdx % W}&y=${Math.floor(
@@ -873,16 +893,7 @@
       )
       const text = await res.text()
       if (text == 'ok') {
-        if (level >= maxLevel - 1) {
-          alert(
-            de
-              ? 'Du hast alle Level abgeschlossen.'
-              : 'You have completed all levels.'
-          )
-        } else {
-          window.location.href =
-            window.location.href.split('?')[0] + '?level=' + (level + 1)
-        }
+        goToNextLevel()
       } else {
         throw new Error('bad')
       }

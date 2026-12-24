@@ -21,6 +21,7 @@ export function setupHtw(App) {
   App.express.get('/links', (req, res) => {
     renderPage(App, req, res, {
       page: 'links',
+      backMode: 'history',
     })
   })
 
@@ -297,7 +298,7 @@ htw_pageviews_total ${App.metrics.pageviews_total}
 
   App.express.get('/start', (req, res) => {
     if (!req.user && !req.session.__hasSentPromoEvent) {
-      App.event.create('promo_start', 42)
+      App.event.create('promo-start', -1)
       req.session.__hasSentPromoEvent = true
     }
     // redirect to main page
@@ -307,7 +308,7 @@ htw_pageviews_total ${App.metrics.pageviews_total}
   // also handle NFC variant
   App.express.get(['/salü', encodeURI('/salü'), '/salu%CC%88'], (req, res) => {
     if (!req.user && !req.session.__hasSentPromoEvent) {
-      App.event.create('promo_salü', 42)
+      App.event.create('promo-salü', -1)
       req.session.__hasSentPromoEvent = true
     }
     // redirect to main page
@@ -316,7 +317,7 @@ htw_pageviews_total ${App.metrics.pageviews_total}
 
   App.express.get('/pink', (req, res) => {
     if (!req.user && !req.session.__hasSentPromoEvent) {
-      App.event.create('promo-pink', 42)
+      App.event.create('promo-pink', -1)
       req.session.__hasSentPromoEvent = true
     }
     // redirect to main page

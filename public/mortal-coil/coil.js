@@ -859,7 +859,25 @@
   document.getElementById('coilrestart').addEventListener('click', restart)
   document.getElementById('coilundo').addEventListener('click', undo)
 
+  function goToNextLevel() {
+    if (level >= maxLevel - 1) {
+      alert(
+        de
+          ? 'Du hast alle Level abgeschlossen.'
+          : 'You have completed all levels.'
+      )
+    } else {
+      window.location.href =
+        window.location.href.split('?')[0] + '?level=' + (level + 1)
+    }
+  }
+
   continueBtn.addEventListener('click', async function () {
+    // guests can play all levels without saving progress
+    if (typeof HTW_GUEST !== 'undefined' && HTW_GUEST) {
+      goToNextLevel()
+      return
+    }
     try {
       const res = await fetch(
         `/mortal-coil/submit?level=${level}&x=${startIdx % W}&y=${Math.floor(
@@ -873,16 +891,7 @@
       )
       const text = await res.text()
       if (text == 'ok') {
-        if (level >= maxLevel - 1) {
-          alert(
-            de
-              ? 'Du hast alle Level abgeschlossen.'
-              : 'You have completed all levels.'
-          )
-        } else {
-          window.location.href =
-            window.location.href.split('?')[0] + '?level=' + (level + 1)
-        }
+        goToNextLevel()
       } else {
         throw new Error('bad')
       }

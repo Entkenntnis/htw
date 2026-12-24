@@ -55,6 +55,19 @@ export function setupSurvey(App) {
       }
     })
 
+    const knownUserIds = [
+      ...new Set(entries.map((entry) => entry.userId)),
+    ].filter((userId) => userIndex[userId])
+    const hardUsers = new Set()
+    await Promise.all(
+      knownUserIds.map(async (userId) => {
+        const mapMeta = await App.mapMeta.get(userId)
+        if (mapMeta.difficulty === 'hard') {
+          hardUsers.add(userId)
+        }
+      })
+    )
+
     let chronoEntries = entries.slice()
     chronoEntries.reverse()
 
@@ -372,7 +385,11 @@ export function setupSurvey(App) {
           .map((entry) => {
             return `<p><span style="color: gray">${new Date(entry.ts).toLocaleString('de-DE')} /<span style="user-select: none;"> </span>${escapeHtml(
               userIndex[entry.userId]?.name ?? '--- gelöscht ---'
-            )}<span style="user-select: none;"> </span>(${userIndex[entry.userId]?.score ?? -1}) / ${
+            )}${
+              hardUsers.has(entry.userId)
+                ? ' <span title="Schwierigkeitsgrad: schwer">🌶️</span>'
+                : ''
+            }<span style="user-select: none;"> </span>(${userIndex[entry.userId]?.score ?? -1}) / ${
               entry.obj.q1
             }_${entry.obj.q2}_${entry.obj.q3}_${entry.obj.q4}_${
               entry.obj.recommend

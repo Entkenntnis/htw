@@ -190,10 +190,9 @@ export function setupMortalCoil(App) {
         typeof lastLevel === 'number' &&
         Number.isInteger(lastLevel) &&
         lastLevel >= 0 &&
-        lastLevel <= playerLevel &&
-        lastLevel !== level
+        lastLevel <= playerLevel
       ) {
-        return res.redirect('/mortal-coil/?level=' + lastLevel)
+        level = lastLevel
       }
     }
 
@@ -310,6 +309,16 @@ export function setupMortalCoil(App) {
             if (typeof level === 'string' && level.length > 0)
             window.location.href = window.location.href.split('?')[0] + '?level=' + level
           })
+          if (levelExplicit) {
+            window.addEventListener(
+              'load',
+              () => {
+                const heading = document.querySelector('h2')
+                if (heading) heading.scrollIntoView({ block: 'start' })
+              },
+              { once: true }
+            )
+          }
         </script>
 
         <link rel="stylesheet" href="/mortal-coil/coil.css?v=7" />

@@ -5,6 +5,12 @@
   body {
     background-image:url(<%- App.config.map.background %>);
   }
+
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+
   .drawing {
     width: <%= App.config.map.width %>px;
     height: <%= App.config.map.height %>px;

@@ -1144,69 +1144,99 @@ export function setupLiveAnalyze(App) {
     })
   })
 
+  const KPI_WINDOW_DAYS = 28
+  const KPI_MAU_POINTS = 365 * 3 - 30
+
+  /** @type {Map<string, number>} */
+  const completedMau = new Map()
+
+  /**
+   * @param {Date} date
+   */
+  function kpiToDayKey(date) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+  }
+
+  /**
+   * @param {Date} date
+   * @param {number} days
+   */
+  function kpiAddDays(date, days) {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days)
+  }
+
+  /**
+   * @param {Date} date
+   */
+  function kpiStartOfLocalDay(date) {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate())
+  }
+
   App.express.get('/kpi', async (req, res) => {
     if (!req.user || !App.config.editors.includes(req.user.name))
       return res.send('Zugriff nur für Editor')
 
+    const today = kpiStartOfLocalDay(new Date())
+    const todayKey = kpiToDayKey(today)
+
+    /** @type {Date | null} */
+    let firstMissingDay = null
+    for (let offset = KPI_MAU_POINTS - 1; offset >= 1; offset--) {
+      const day = kpiAddDays(today, -offset)
+      if (!completedMau.has(kpiToDayKey(day))) {
+        firstMissingDay = day
+        break
+      }
+    }
+
+    const firstTargetDay = firstMissingDay ?? today
+
+    // Load raw rows for the needed window. One extra day on each side
+    // avoids issues around timezone and day boundaries.
+    const fromDate = kpiAddDays(firstTargetDay, -KPI_WINDOW_DAYS)
+    const toDate = kpiAddDays(today, 2)
+
     const solutions = await App.db.models.Solution.findAll({
+      where: {
+        createdAt: {
+          [Op.gte]: fromDate,
+          [Op.lt]: toDate,
+        },
+      },
       attributes: ['createdAt', 'UserId'],
       raw: true,
     })
-    const now = Date.now()
 
-    /**
-     * @param {Date} date
-     */
-    function toDayKey(date) {
-      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-    }
-
-    // Precompute dateIndex and map date strings to their index
-    /** @type {Map<string, number>} */
-    const dateStrToIndex = new Map()
-    for (let i = 0; i < 1300; i++) {
-      const dateStr = toDayKey(new Date(now - i * 86400000))
-      dateStrToIndex.set(dateStr, i)
-    }
-
-    // console.log('KPI: Daten geladen, gruppiere ...')
-
-    // Initialize usersByDate as an array for O(1) access
-    /** @type {number[][]} */
-    const usersByDate = Array.from({ length: 1300 }, () => [])
+    /** @type {Map<string, Set<number>>} */
+    const usersByDay = new Map()
 
     for (const obj of solutions) {
-      const date = new Date(obj.createdAt)
-      const key = toDayKey(date)
-      if (key === '2020-05-29') continue
-      const index = dateStrToIndex.get(key)
-      if (index !== undefined) {
-        usersByDate[index].push(obj.UserId)
+      const key = kpiToDayKey(new Date(obj.createdAt))
+      let users = usersByDay.get(key)
+      if (!users) {
+        users = new Set()
+        usersByDay.set(key, users)
       }
+      users.add(obj.UserId)
     }
 
-    // console.log('KPI: Daten nach Tag gruppiert')
-
-    // Calculate MAUs using sliding window technique
-    const MAUs = []
     /** @type {Map<number, number>} */
     const freqMap = new Map()
 
-    // Initialize the first window (days 28 to 0)
-    for (let d = 28; d >= 0; d--) {
-      for (const userId of usersByDate[d] || []) {
+    /** @param {Date} date */
+    function addDayUsers(date) {
+      const users = usersByDay.get(kpiToDayKey(date))
+      if (!users) return
+      for (const userId of users) {
         freqMap.set(userId, (freqMap.get(userId) || 0) + 1)
       }
     }
-    MAUs.push(freqMap.size)
 
-    // Slide the window for remaining days
-    for (let i = 1; i < 1250; i++) {
-      const removeDay = i - 1
-      const addDay = i + 28
-
-      // Remove outgoing day (i-1)
-      for (const userId of usersByDate[removeDay] || []) {
+    /** @param {Date} date */
+    function removeDayUsers(date) {
+      const users = usersByDay.get(kpiToDayKey(date))
+      if (!users) return
+      for (const userId of users) {
         const count = freqMap.get(userId)
         if (count === 1) {
           freqMap.delete(userId)
@@ -1214,13 +1244,40 @@ export function setupLiveAnalyze(App) {
           freqMap.set(userId, count - 1)
         }
       }
+    }
 
-      // Add incoming day (i+28)
-      for (const userId of usersByDate[addDay] || []) {
-        freqMap.set(userId, (freqMap.get(userId) || 0) + 1)
+    // Initialize the window for firstTargetDay.
+    for (let d = -(KPI_WINDOW_DAYS - 1); d <= 0; d++) {
+      addDayUsers(kpiAddDays(firstTargetDay, d))
+    }
+
+    let todayMau = 0
+    let currentDay = firstTargetDay
+    while (true) {
+      const currentDayKey = kpiToDayKey(currentDay)
+      if (currentDayKey === todayKey) {
+        todayMau = freqMap.size
+        break
       }
+      completedMau.set(currentDayKey, freqMap.size)
 
-      MAUs.push(freqMap.size)
+      const nextDay = kpiAddDays(currentDay, 1)
+      removeDayUsers(kpiAddDays(currentDay, -(KPI_WINDOW_DAYS - 1)))
+      addDayUsers(nextDay)
+      currentDay = nextDay
+    }
+
+    /** @type {number[]} */
+    const MAUs = []
+    for (let offset = 0; offset < KPI_MAU_POINTS; offset++) {
+      if (offset === 0) {
+        MAUs.push(todayMau)
+      } else {
+        const value = completedMau.get(
+          kpiToDayKey(kpiAddDays(today, -offset))
+        )
+        MAUs.push(value ?? 0)
+      }
     }
 
     // Get the last 365 values for this year

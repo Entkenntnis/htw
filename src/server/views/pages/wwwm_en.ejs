@@ -574,13 +574,17 @@
       const audio = new Audio('/wwwm/correct.mp3')
       audio.play()
       showFeedback('Correct! 🎉', 'success')
-      fetch(`/api/event?key=wwwm_correct_${level + 1}`)
+      if (!HTW_GUEST) {
+        fetch(`/api/event?key=wwwm_correct_${level + 1}`)
+      }
       if (level == 14) {
         // final level
         playAudio('/wwwm/win.mp3')
         clearLevelTimer()
         $('#main-screen').style.display = 'none'
-        fetch(atob('L3d3d3dtLXdpbi92c2Q4MDNua2xqMjQwOHNs'))
+        if (!HTW_GUEST) {
+          fetch(atob('L3d3d3dtLXdpbi92c2Q4MDNua2xqMjQwOHNs'))
+        }
         startCelebration()
       } else {
         // short delay so player can see the feedback

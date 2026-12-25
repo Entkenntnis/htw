@@ -17,11 +17,13 @@
 
   const texts = de
     ? {
-        title: 'So spielst du Mortal Coil',
-        step: (n, total) => `Schritt ${n} von ${total}`,
+        welcomeTitle: 'Willkommen bei Mortal Coil!',
+        welcome:
+          'Lerne die Regeln dieses Rätseln in drei einfachen Schritten kennen.',
+        start: 'Tutorial starten',
         step1Title: '1. Startpunkt wählen',
         step1:
-          'Klicke auf das pulsierende Feld. Dort startet dein Faden.',
+          'Beispiel: Klicke auf das pulsierende Feld. In den Leveln wählst du den Startpunkt selbst. Jedes freie Feld ist möglich.',
         step1Wrong: 'Klicke zuerst auf das markierte Startfeld.',
         step2Title: '2. Gleiten bis zum Hindernis',
         step2:
@@ -50,10 +52,13 @@
         boardLabel: 'Tutorial-Spielfeld',
       }
     : {
-        title: 'How to play Mortal Coil',
-        step: (n, total) => `Step ${n} of ${total}`,
+        welcomeTitle: 'Welcome to Mortal Coil',
+        welcome:
+          'Learn the rules of this puzzle in three simple steps.',
+        start: 'Start tutorial',
         step1Title: '1. Choose a start',
-        step1: 'Click the pulsing cell. Your coil starts there.',
+        step1:
+          'Example: click the pulsing cell. In the levels you choose the start yourself. Any free cell works.',
         step1Wrong: 'First click the marked start cell.',
         step2Title: '2. Glide until you hit something',
         step2:
@@ -89,7 +94,6 @@
   let overlay = null
   let card = null
   let cells = []
-  let progressEl = null
   let titleEl = null
   let instructionEl = null
   let feedbackEl = null
@@ -175,13 +179,17 @@
 
     const hints = getHints()
 
-    if (step === 4) {
-      progressEl.textContent = '🎉'
+    const isWelcome = step === 0
+
+    if (isWelcome) {
+      titleEl.textContent = texts.welcomeTitle
+      instructionEl.textContent = texts.welcome
+      counterEl.textContent = ''
+    } else if (step === 4) {
       titleEl.textContent = texts.doneTitle
       instructionEl.textContent = texts.done
       counterEl.textContent = ''
     } else {
-      progressEl.textContent = texts.step(step, 3)
       titleEl.textContent =
         step === 1
           ? texts.step1Title
@@ -196,8 +204,16 @@
 
     feedbackEl.textContent = feedback
 
+    overlay.querySelector('.mc-tut-main').classList.toggle(
+      'mc-tut-welcome',
+      isWelcome
+    )
+    overlay.querySelector('#mc-tut-board').style.display = isWelcome
+      ? 'none'
+      : ''
+    playBtn.textContent = isWelcome ? texts.start : texts.play
     skipBtn.style.display = step === 4 ? 'none' : ''
-    playBtn.style.display = step === 4 ? '' : 'none'
+    playBtn.style.display = isWelcome || step === 4 ? '' : 'none'
 
     for (let i = 0; i < cells.length; i++) {
       const cell = cells[i]
@@ -224,7 +240,7 @@
   }
 
   function onCellClick(index) {
-    if (step === 4) return
+    if (step === 0 || step === 4) return
 
     if (step === 1) {
       if (index === START_CELL) {
@@ -329,7 +345,7 @@
     previousOverflow = document.body.style.overflow
     visited = new Set()
     cur = -1
-    step = 1
+    step = 0
     feedback = ''
 
     overlay = document.createElement('div')
@@ -337,10 +353,6 @@
     overlay.className = 'mc-tut-overlay'
     overlay.innerHTML = `
       <div class="mc-tut-card" role="dialog" aria-modal="true" aria-labelledby="mc-tut-title" tabindex="-1">
-        <div class="mc-tut-top">
-          <span class="mc-tut-heading">${texts.title}</span>
-          <span class="mc-tut-progress" id="mc-tut-progress"></span>
-        </div>
         <h3 id="mc-tut-title" class="mc-tut-title"></h3>
         <div class="mc-tut-main">
           <div class="mc-tut-board" id="mc-tut-board" role="group" aria-label="${texts.boardLabel}"></div>
@@ -357,7 +369,6 @@
       </div>`
 
     card = overlay.querySelector('.mc-tut-card')
-    progressEl = overlay.querySelector('#mc-tut-progress')
     titleEl = overlay.querySelector('#mc-tut-title')
     instructionEl = overlay.querySelector('#mc-tut-instruction')
     feedbackEl = overlay.querySelector('#mc-tut-feedback')
@@ -380,14 +391,23 @@
     }
 
     skipBtn.addEventListener('click', closeTutorial)
-    playBtn.addEventListener('click', closeTutorial)
+    playBtn.addEventListener('click', () => {
+      if (step === 0) {
+        step = 1
+        render()
+        const focusable = overlay.querySelector('.mc-tut-target') || card
+        focusable.focus()
+        return
+      }
+      closeTutorial()
+    })
     overlay.addEventListener('keydown', onOverlayKeyDown)
 
     document.body.appendChild(overlay)
     document.body.style.overflow = 'hidden'
     render()
 
-    const focusable = overlay.querySelector('.mc-tut-target') || card
+    const focusable = overlay.querySelector('.mc-tut-target') || playBtn
     focusable.focus()
   }
 

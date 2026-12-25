@@ -197,24 +197,12 @@
     return COLOR_EMPTY
   }
 
-  const TILE = 32
-  const TEXTURE_MIN_CELL = 1
-  const DIRECT_MIN_DEVICE_CELL = 24
-  const TILE_SIZES = [3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 20, 24]
-  const TILE_PIXEL_BUDGET = 8000000
-  const TILE_FRAME_BUDGET_MS = 10
-  const tilesX = Math.ceil(W / TILE)
-  const tilesY = Math.ceil(H / TILE)
-  const tileVersion = new Uint32Array(tilesX * tilesY)
-  const tileCache = new Map()
-  let tileEpoch = 0
-  let tilePixels = 0
+  const DIRECT_CELL_BUDGET = 32000
 
   function paint(i) {
     px[i] = cellColor(i)
     const x = i % W
     const y = (i / W) | 0
-    tileVersion[((y / TILE) | 0) * tilesX + ((x / TILE) | 0)]++
     if (dirtyX0 > dirtyX1) {
       dirtyX0 = dirtyX1 = x
       dirtyY0 = dirtyY1 = y
@@ -229,7 +217,6 @@
 
   function paintAll() {
     for (let i = 0; i < N; i++) px[i] = cellColor(i)
-    tileEpoch++
     dirtyX0 = 0
     dirtyY0 = 0
     dirtyX1 = W - 1
@@ -391,20 +378,18 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.fillStyle = '#666666'
     ctx.fillRect(0, 0, canvas.width, canvas.height)
-    const textured =
-      cell >= TEXTURE_MIN_CELL && spritesLoaded === spriteNames.length
-    if (!textured) drawOverview()
-    else if (cell * dpr >= DIRECT_MIN_DEVICE_CELL) drawCells()
-    else drawTiles()
+    const textured = spritesLoaded === spriteNames.length
+    if (!textured || !drawCells()) drawOverview()
   }
 
   function drawCells() {
-    ctx.imageSmoothingEnabled = true
-    const s = sprites(Math.ceil(cell * dpr))
     const c0 = Math.max(0, Math.floor(-offX / cell))
     const c1 = Math.min(W - 1, Math.floor((cw - offX) / cell))
     const r0 = Math.max(0, Math.floor(-offY / cell))
     const r1 = Math.min(H - 1, Math.floor((ch - offY) / cell))
+    if ((c1 - c0 + 1) * (r1 - r0 + 1) > DIRECT_CELL_BUDGET) return false
+    ctx.imageSmoothingEnabled = true
+    const s = sprites(Math.ceil(cell * dpr))
     for (let r = r0; r <= r1; r++) {
       const y0 = Math.round((offY + r * cell) * dpr)
       const y1 = Math.round((offY + (r + 1) * cell) * dpr)
@@ -416,133 +401,7 @@
         ctx.drawImage(sprite, x0, y0, x1 - x0, y1 - y0)
       }
     }
-  }
-
-  function renderTile(tx, ty, size, old) {
-    const cols = Math.min(TILE, W - tx * TILE)
-    const rows = Math.min(TILE, H - ty * TILE)
-    let c = old
-    if (!c || c.width !== cols * size || c.height !== rows * size) {
-      c = document.createElement('canvas')
-      c.width = cols * size
-      c.height = rows * size
-    }
-    const g = c.getContext('2d')
-    if (c === old) g.clearRect(0, 0, c.width, c.height)
-    const s = sprites(size)
-    for (let r = 0; r < rows; r++) {
-      const base = (ty * TILE + r) * W + tx * TILE
-      for (let col = 0; col < cols; col++) {
-        g.drawImage(cellSprite(s, base + col), col * size, r * size)
-      }
-    }
-    return c
-  }
-
-  function tileKey(size, t) {
-    return size * tilesX * tilesY + t
-  }
-
-  function storeTile(key, entry) {
-    const prev = tileCache.get(key)
-    if (prev) {
-      tileCache.delete(key)
-      tilePixels -= prev.canvas.width * prev.canvas.height
-    }
-    tileCache.set(key, entry)
-    tilePixels += entry.canvas.width * entry.canvas.height
-    while (tilePixels > TILE_PIXEL_BUDGET && tileCache.size > 1) {
-      const [oldKey, oldEntry] = tileCache.entries().next().value
-      tileCache.delete(oldKey)
-      tilePixels -= oldEntry.canvas.width * oldEntry.canvas.height
-    }
-  }
-
-  function drawTiles() {
-    const devCell = cell * dpr
-    const size =
-      TILE_SIZES.find((v) => v >= devCell) ?? TILE_SIZES[TILE_SIZES.length - 1]
-    const span = TILE * cell
-    const tx0 = Math.max(0, Math.floor(-offX / span))
-    const tx1 = Math.min(tilesX - 1, Math.floor((cw - offX) / span))
-    const ty0 = Math.max(0, Math.floor(-offY / span))
-    const ty1 = Math.min(tilesY - 1, Math.floor((ch - offY) / span))
-    const deadline = performance.now() + TILE_FRAME_BUDGET_MS
-    let incomplete = false
-    ctx.imageSmoothingEnabled = true
-    for (let ty = ty0; ty <= ty1; ty++) {
-      const rows = Math.min(TILE, H - ty * TILE)
-      const y0 = Math.round((offY + ty * span) * dpr)
-      const y1 = Math.round((offY + (ty * TILE + rows) * cell) * dpr)
-      for (let tx = tx0; tx <= tx1; tx++) {
-        const cols = Math.min(TILE, W - tx * TILE)
-        const x0 = Math.round((offX + tx * span) * dpr)
-        const x1 = Math.round((offX + (tx * TILE + cols) * cell) * dpr)
-        const t = ty * tilesX + tx
-        const key = tileKey(size, t)
-        let entry = tileCache.get(key)
-        const fresh =
-          entry && entry.version === tileVersion[t] && entry.epoch === tileEpoch
-        if (!fresh) {
-          if (performance.now() < deadline) {
-            entry = {
-              canvas: renderTile(tx, ty, size, entry && entry.canvas),
-              version: tileVersion[t],
-              epoch: tileEpoch,
-            }
-            storeTile(key, entry)
-          } else {
-            incomplete = true
-            entry = fallbackTile(t, size)
-          }
-        } else {
-          tileCache.delete(key)
-          tileCache.set(key, entry)
-        }
-        if (entry) {
-          ctx.drawImage(entry.canvas, x0, y0, x1 - x0, y1 - y0)
-        } else {
-          ctx.imageSmoothingEnabled = false
-          ctx.drawImage(
-            overview,
-            tx * TILE,
-            ty * TILE,
-            cols,
-            rows,
-            x0,
-            y0,
-            x1 - x0,
-            y1 - y0
-          )
-          ctx.imageSmoothingEnabled = true
-        }
-      }
-    }
-    if (cur >= 0) {
-      const c = cur % W
-      const r = (cur / W) | 0
-      const x0 = Math.round((offX + c * cell) * dpr)
-      const x1 = Math.round((offX + (c + 1) * cell) * dpr)
-      const y0 = Math.round((offY + r * cell) * dpr)
-      const y1 = Math.round((offY + (r + 1) * cell) * dpr)
-      ctx.drawImage(sprites(size).player, x0, y0, x1 - x0, y1 - y0)
-    }
-    if (incomplete) requestDraw()
-  }
-
-  function fallbackTile(t, size) {
-    for (const other of TILE_SIZES) {
-      if (other === size) continue
-      const entry = tileCache.get(tileKey(other, t))
-      if (
-        entry &&
-        entry.version === tileVersion[t] &&
-        entry.epoch === tileEpoch
-      ) {
-        return entry
-      }
-    }
-    return null
+    return true
   }
 
   function drawOverview() {

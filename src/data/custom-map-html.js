@@ -201,13 +201,35 @@ export async function customMapHtmlCreator({ App, req, solved }) {
             ${
               newStoriesCount > 0
                 ? `
-                  <div style="text-align: center; font-size: 14px; color: lightgray; border-bottom: 2px dotted var(--main-color)"><i>${newStoriesCount} ${
-                    req.lng == 'de'
-                      ? newStoriesCount == 1
-                        ? 'neuer Eintrag'
-                        : 'neue Einträge'
-                      : 'new entries'
-                  }</i></div>
+                  <span
+                    title="${
+                      req.lng == 'de'
+                        ? newStoriesCount == 1
+                          ? '1 neuer Eintrag'
+                          : `${newStoriesCount} neue Einträge`
+                        : newStoriesCount == 1
+                          ? '1 new entry'
+                          : `${newStoriesCount} new entries`
+                    }"
+                    style="
+                      position: absolute;
+                      bottom: -2px;
+                      right: 0px;
+                      display: inline-flex;
+                      align-items: center;
+                      justify-content: center;
+                      min-width: 21px;
+                      height: 21px;
+                      padding: 0 6px;
+                      border-radius: 999px;
+                      background: #f59e0b;
+                      color: #111;
+                      font-size: 12px;
+                      font-weight: 700;
+                      line-height: 1;
+                      box-shadow: 0 0 0 2px #1f1f1f;
+                    "
+                  >+${newStoriesCount}</span>
                 `
                 : ''
             }

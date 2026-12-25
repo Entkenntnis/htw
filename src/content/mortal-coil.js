@@ -212,7 +212,7 @@ export function setupMortalCoil(App) {
       undo: 'Rückgängig',
       nextLevel: 'Zum nächsten Level',
       autocomplete: 'Vorschläge',
-      tutorial: 'Tutorial starten',
+      tutorial: 'Tutorial',
     }
 
     const stringsEn = {
@@ -223,7 +223,7 @@ export function setupMortalCoil(App) {
       undo: 'Undo',
       nextLevel: 'Go to next level',
       autocomplete: 'Suggestions',
-      tutorial: 'Start tutorial',
+      tutorial: 'Tutorial',
     }
 
     const strings = req.lng == 'de' ? stringsDe : stringsEn
@@ -289,7 +289,11 @@ export function setupMortalCoil(App) {
               Status: <span id="status_message"></span>
             </div>
             <div style="position:absolute; right:24px; bottom: 4px; color: lightgray">
-              <span id="coord_display" style="margin-right: 15px; font-family: monospace;"></span>
+              ${
+                level >= 30
+                  ? `<span id="coord_display" style="margin-right: 15px; font-family: monospace;"></span>`
+                  : ''
+              }
               <span style="display:none;">${
                 strings.autocomplete
               }: <strong id="autocomplete_toggle" style="cursor:pointer;user-select:none;text-decoration:underline;"></strong></span>
@@ -321,9 +325,9 @@ export function setupMortalCoil(App) {
           }
         </script>
 
-        <link rel="stylesheet" href="/mortal-coil/coil.css?v=8" />
-        <script src="/mortal-coil/coil.js?v=7"></script>
-        <script src="/mortal-coil/tutorial.js?v=6"></script>
+        <link rel="stylesheet" href="/mortal-coil/coil.css?v=10" />
+        <script src="/mortal-coil/coil.js?v=8"></script>
+        <script src="/mortal-coil/tutorial.js?v=14"></script>
       `,
     })
   })

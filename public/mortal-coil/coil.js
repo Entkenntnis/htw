@@ -819,7 +819,7 @@
 
   canvas.addEventListener('pointermove', (e) => {
     const c = cellAt(e)
-    coordDisplay.textContent = c ? `(${c.x}, ${c.y})` : ''
+    if (coordDisplay) coordDisplay.textContent = c ? `(${c.x}, ${c.y})` : ''
     if (!dragging) return
     const dx = e.clientX - dragStartX
     const dy = e.clientY - dragStartY
@@ -843,7 +843,7 @@
   canvas.addEventListener('pointerup', endDrag)
   canvas.addEventListener('pointercancel', endDrag)
   canvas.addEventListener('pointerleave', () => {
-    if (!dragging) coordDisplay.textContent = ''
+    if (!dragging && coordDisplay) coordDisplay.textContent = ''
   })
 
   canvas.addEventListener('click', (e) => {

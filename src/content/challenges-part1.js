@@ -170,14 +170,6 @@ export const part1 = [
     //     en: '<p>The answer to the ultimate question of life, the universe, and everything is ... 42!</p>',
     //   }
     // },
-    renderAfterSolveText: ({ App, req }) => {
-      return renderTemplate(
-        App,
-        req,
-        '../../server/views/partials/set-difficulty',
-        { difficulty: '' }
-      )
-    },
   },
 
   {

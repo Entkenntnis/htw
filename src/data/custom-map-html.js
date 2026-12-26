@@ -18,12 +18,12 @@ export async function customMapHtmlCreator({ App, req, solved }) {
   const slotUnlocked = (slot) => showAll || solvedCount >= 3 + slot
 
   const logbookVisible = showAll || mapMeta.storiesAvailable.length > 0
-  const javaquestVisible = slotUnlocked(1)
+  const wwwmVisible = slotUnlocked(1)
   const enoughVisible = slotUnlocked(2)
-  const wwwmVisible = slotUnlocked(3)
-  const wormsVisible = slotUnlocked(4)
-  const musicVisible = slotUnlocked(5)
-  const mortalCoilVisible = slotUnlocked(6)
+  const wormsVisible = slotUnlocked(3)
+  const musicVisible = slotUnlocked(4)
+  const mortalCoilVisible = slotUnlocked(5)
+  const javaquestVisible = slotUnlocked(6)
   const pleaseFixMeVisible = slotUnlocked(7)
 
   const showPlaceholders = !showAll && solvedCount >= 3
@@ -317,12 +317,12 @@ export async function customMapHtmlCreator({ App, req, solved }) {
   }
 
   output +=
-    placeholder(1, 1358, 136) +
+    placeholder(1, 1547, 157) +
     placeholder(2, 160, 980) +
-    placeholder(3, 1547, 157) +
-    placeholder(4, 1824, 137) +
-    placeholder(5, 154, 1178) +
-    placeholder(6, 1683, 139) +
+    placeholder(3, 1824, 137) +
+    placeholder(4, 154, 1178) +
+    placeholder(5, 1683, 139) +
+    placeholder(6, 1358, 136) +
     placeholder(7, 1956, 150) +
     (showPlaceholders && !communityVisible
       ? placeholderCircle(1726, 576, 'Community-Bereich')

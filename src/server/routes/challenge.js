@@ -6,6 +6,7 @@ import { generateWeChallToken } from '../../helper/helper.js'
 import escapeHTML from 'escape-html'
 import { purge_user_from_cache } from '../lib/expressLoadUser.js'
 import { customMapHtmlCreator } from '../../data/custom-map-html.js'
+import { getStoryTitle } from '../../content/storyline.js'
 
 /**
  * @param {import('../../data/types.js').App} App
@@ -125,12 +126,6 @@ export function setupChallenges(App) {
       return res.redirect('/')
     }
     // end guard
-
-    if (req.session.nextStoryId) {
-      const nextStoryId = req.session.nextStoryId
-      delete req.session.nextStoryId
-      return res.redirect('/story/' + nextStoryId)
-    }
 
     // due to async requirements, check opt out for users on difficult here - this is not perfect
     // might be a symptom of a larger architectural issue with mapMeta implementation
@@ -314,13 +309,6 @@ export function setupChallenges(App) {
     }
     // end guard
 
-    if (req.session.nextStoryId) {
-      const nextStoryId = req.session.nextStoryId
-      delete req.session.nextStoryId
-      res.redirect('/story/' + nextStoryId)
-      return
-    }
-
     const id = parseInt(req.params.id)
     const i18n = App.i18n.get(req.lng)
 
@@ -493,6 +481,9 @@ export function setupChallenges(App) {
     const mapMeta = await App.mapMeta.get(req.user.id)
     const hardMode = mapMeta.difficulty === 'hard' && !!challenge.hasHardVersion
 
+    /** @type {{ id: number, title: string } | null} */
+    let nextIntroStory = null
+
     if (correct) {
       // mini uncritical ux improvement
       req.session.goHereOnMap = id
@@ -608,8 +599,11 @@ export function setupChallenges(App) {
 
         const trigger = await App.mapMeta.onChange(req.user.id)
 
-        if (trigger) {
-          req.session.nextStoryId = trigger.toString()
+        if (trigger === 1 || trigger === 2 || trigger === 7) {
+          nextIntroStory = {
+            id: trigger,
+            title: getStoryTitle(trigger, req.lng),
+          }
           App.event.create(`story-triggered-${trigger}`, req.user.id)
         }
 
@@ -673,6 +667,19 @@ export function setupChallenges(App) {
 
     const inMainArea = !challenge.noScore && App.challenges.distance[id] <= 8
 
+    const continueLabel = nextIntroStory
+      ? req.lng === 'en'
+        ? `continue (${nextIntroStory.title})`
+        : `weiter (${nextIntroStory.title})`
+      : req.lng === 'en'
+        ? 'continue'
+        : 'weiter'
+    const continueHref = nextIntroStory
+      ? '/story/' + nextIntroStory.id
+      : id === 1
+        ? '/set-difficulty'
+        : '/map'
+
     renderPage(App, req, res, {
       page: 'challenge',
       props: {
@@ -692,6 +699,8 @@ export function setupChallenges(App) {
         withComlink: withComlink.includes(id),
         inMainArea,
         hardMode,
+        continueLabel,
+        continueHref,
       },
       backButton: false,
       title: challengeTitle,

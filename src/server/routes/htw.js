@@ -102,10 +102,8 @@ htw_pageviews_total ${App.metrics.pageviews_total}
     App.event.create('view-set-difficulty', req.user.id)
     return renderPage(App, req, res, {
       page: 'set-difficulty',
-      heading:
-        req.lng == 'de'
-          ? 'Schwierigkeitsstufe wählen'
-          : 'Select Difficulty Level',
+      heading: req.lng == 'de' ? 'Schwierigkeitsstufe' : 'Difficulty Level',
+      backButton: false,
       content: await renderTemplate(
         App,
         req,

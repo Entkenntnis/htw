@@ -1,7 +1,7 @@
 <!--<%
   const isDe = locale === 'de'
   const intro = isDe
-    ? 'Wähle eine Schwierigkeitsstufe. Du kannst deine Auswahl jederzeit im Profil anpassen.'
+    ? 'Wähle deine Schwierigkeitsstufe. Du kannst deine Auswahl jederzeit im Profil anpassen.'
     : 'Choose a difficulty level. You can change your selection anytime in your profile.'
   const easyHeading = isDe ? 'Einsteiger' : 'Beginner'
   const easyDesc = isDe
@@ -11,7 +11,7 @@
   const hardDesc = isDe
     ? 'Aufgaben im Anfangsbereich sind anspruchsvoller'
     : 'Challenges in the early area are more challenging'
-  const continueLabel = isDe ? 'Weiter' : 'Continue'
+  const continueLabel = isDe ? 'Speichern' : 'Save'
 %>-->
 
 <p><%= intro %></p>
@@ -39,7 +39,7 @@
         style="display: none"
         <%= difficulty == 'hard' ? 'checked' : ''%>
       />
-      <h3><%= hardHeading %></h3>
+      <h3><%= hardHeading %> 🌶️</h3>
       <p><%= hardDesc %></p>
     </label>
   </div>
@@ -72,6 +72,9 @@
 </script>
 
 <style>
+  h2 {
+    margin-bottom: 56px;
+  }
   #continue-button {
     display: none;
   }

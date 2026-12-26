@@ -19,8 +19,8 @@ export function withMapMeta(App) {
     for (const cid of solved) {
       if (cid === 118) continue
       const dist = distances[cid]
-      if (cid === 5 || dist >= 2) available.push(1)
-      if (cid === 24 || cid == 15 || dist >= 2) available.push(2)
+      if (cid === 5 || cid === 15 || dist >= 2) available.push(1)
+      if (cid === 24 || dist >= 2) available.push(2)
       if (dist >= 3) available.push(3)
       if (dist >= 4) available.push(4)
       if (dist >= 5) available.push(5)

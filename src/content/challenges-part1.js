@@ -2489,29 +2489,21 @@ export const part1 = [
     render: ({ App, req }) => {
       return {
         de: story(
-          'Bex',
+          '',
           `
-            <p>Alles klar, lasst uns dieses blöde Formular hacken. Es muss möglich sein, bei Geschlecht weder männlich noch weiblich anzugeben!</p>
+            <p>Du sitzt alleine in der Kajüte. Von Bex ist länger nichts mehr zu hören gewesen, Josh und Kiwi haben sich auf die Suche nach ihr gemacht. Auf dem Tisch ist immer noch das Einreiseformular geöffnet, das Bex so gestört hat.</p>
 
-            ${
-              App.experiments.showTrial(57, req)
-                ? `
-                  <p>Ich bin mir ziemlich sicher, dass das vor zwei Monaten noch möglich war. Hoffentlich finden wir im Quelltext eine Spur. 
-                  </p>
-
-                `
-                : `<p>Ich habe schon probiert, das HTML so zu ändern, dass man nichts auswählen muss, aber der Server schmeißt eine Fehlermeldung. So einfach geht es leider nicht. Nicht aufgeben. Wir sollten als nächsten probieren, einen anderen Wert für das Feld zu setzen als vorgegeben.</p>`
-            }
+            <p>„Zur Not hacke ich es …“, diese Worte hallen dir noch im Kopf nach. Die Gruppe hat dich so herzlich aufgenommen. Vielleicht ist jetzt eine gute Gelegenheit, einen Gefallen zurückzugeben. Du schaust dir das Formular an und denkst dir: Wenn sie das erst vor kurzem geändert haben, vielleicht haben sie das nicht so sauber gebaut … und man kann die Angabe des Geschlechts tatsächlich umgehen? Probieren kannst du es ja mal!</p>
 
             <p><a href="/einreiseformular" target="_blank">Einreiseformular öffnen</a></p>
         `
         ),
         en: story(
-          'Bex',
+          '',
           `
-            <p>Alright, let's hack this stupid form. It must be possible to specify neither male nor female for gender!</p>
+            <p>You're sitting alone in the cabin. Bex hasn't been heard from in a while, and Josh and Kiwi have gone looking for her. The entry form that upset Bex so much is still open on the table.</p>
 
-            <p>I've already tried changing the HTML so you don't have to pick anything, but the server throws an error message. Unfortunately it's not that easy. Don't give up. Next, we should try setting a different value for the field than the one provided.</p>
+            <p>"If need be, I'll hack it ...", those words are still echoing in your head. The group welcomed you so warmly. Maybe now is a good opportunity to return a favor. You look at the form and think: if they only changed it recently, maybe they didn't build it very cleanly … and it's actually possible to bypass the gender field? It's worth a try!</p>
 
             <p><a href="/entry-form" target="_blank">Open entry form</a></p>
         `

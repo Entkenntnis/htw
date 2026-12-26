@@ -197,7 +197,7 @@ export function setupStoryline(App) {
 
         </style>
         <div class="scene-container">
-          <a href="/story/${id}/skip" class="scene-skip" aria-label="${lng === 'en' ? 'Skip' : 'Überspringen'}">${lng === 'en' ? 'skip' : 'überspringen'}</a>
+          ${id === '1' || id === '2' ? '' : `<a href="/story/${id}/skip" class="scene-skip" aria-label="${lng === 'en' ? 'Skip' : 'Überspringen'}">${lng === 'en' ? 'skip' : 'überspringen'}</a>`}
           <div class="scene-panel">
             <div class="panel-inner">
               ${await renderTemplate(App, req, '../story-scenes/' + id + '_' + lng, { username: req.user.name })}
@@ -378,6 +378,11 @@ export function setupStoryline(App) {
       return
     }
 
+    if (id === '1' || id === '2') {
+      res.redirect('/story/' + id)
+      return
+    }
+
     App.event.create('story-skip-' + id, req.user.id)
 
     if (req.session.returnToLogbook) {
@@ -477,12 +482,23 @@ export function setupStoryline(App) {
 }
 
 const STORIES = {
-  1: { title: 'Bex Vorstellung', enTitle: 'Introducing Bex' },
-  2: { title: 'Josh Vorstellung', enTitle: 'Introducing Josh' },
+  1: { title: 'Vorstellung Bex', enTitle: 'Introducing Bex' },
+  2: { title: 'Vorstellung Josh', enTitle: 'Introducing Josh' },
   3: { title: 'Tagebuch', enTitle: 'Diary' },
   4: { title: 'Sehnsucht', enTitle: 'Longing' },
   5: { title: 'Unschuldig', enTitle: 'Innocent' },
   6: { title: 'Ohnmacht', enTitle: 'Fainting' },
   7: { title: 'Weiterkämpfen', enTitle: 'Keep Fighting' },
   8: { title: 'Epilog', enTitle: 'Epilogue' },
+}
+
+/**
+ * @param {number} id
+ * @param {'de' | 'en'} lng
+ */
+export function getStoryTitle(id, lng) {
+  const story =
+    STORIES[/** @type {keyof STORIES} */ (/** @type {unknown} */ (id))]
+  if (!story) return ''
+  return lng === 'en' && story.enTitle ? story.enTitle : story.title
 }

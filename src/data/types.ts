@@ -412,7 +412,6 @@ interface SessionData {
   continuationUrl?: string
   goHereOnMap?: number
   lastMainColor?: string
-  nextStoryId?: string
   returnToLogbook?: boolean
   experimentOptOut?: boolean
   __hackyExperimentOptOutBecauseHardMode?: boolean

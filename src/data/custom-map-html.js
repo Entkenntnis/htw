@@ -12,21 +12,43 @@ export async function customMapHtmlCreator({ App, req, solved }) {
 
   const mapMeta = await App.mapMeta.get(req.user.id)
 
-  const logbookVisible = showAll || mapMeta.storiesAvailable.length > 0 // any story available
-  const enoughVisible = showAll || mapMeta.storiesAvailable.includes(4) // story 4 available
-  const musicVisible = showAll || mapMeta.storiesAvailable.includes(5) // story 5 available
+  const solvedCount = solved.length
+  // Slot 1 unlocks at 4 solved challenges, slot 2 at 5, ...
+  /** @param {number} slot */
+  const slotUnlocked = (slot) => showAll || solvedCount >= 3 + slot
 
-  const hackerQuizVisible =
-    showAll || req.user.score >= 100 || mapMeta.storiesAvailable.includes(3)
-  const wwwmVisible = req.user.score >= 150 || showAll
-  const mortalCoilVisible = req.user.score >= 200 || showAll
-  const wormsVisible = req.user.score >= 250 || showAll
-  const pleaseFixMeVisible = req.user.score >= 300 || showAll
+  const logbookVisible = showAll || mapMeta.storiesAvailable.length > 0
+  const javaquestVisible = slotUnlocked(1)
+  const enoughVisible = slotUnlocked(2)
+  const wwwmVisible = slotUnlocked(3)
+  const wormsVisible = slotUnlocked(4)
+  const musicVisible = slotUnlocked(5)
+  const mortalCoilVisible = slotUnlocked(6)
+  const pleaseFixMeVisible = slotUnlocked(7)
 
-  const showWwwmLocked = !wwwmVisible && hackerQuizVisible
-  const showMortalcoilLocked = wwwmVisible && !mortalCoilVisible
-  const showWormsLocked = mortalCoilVisible && !wormsVisible
-  const showPleaseFixMeLocked = wormsVisible && !pleaseFixMeVisible
+  const showPlaceholders = !showAll && solvedCount >= 3
+
+  const communityVisible =
+    solved.includes(300) ||
+    App.challenges.dataMap[300].deps.some((c) => solved.includes(c))
+
+  /**
+   * @param {number} left
+   * @param {number} top
+   * @param {string} label
+   */
+  const placeholderCircle = (left, top, label) =>
+    `<div class="fade-in" aria-hidden="true" title="${label}" style="position:absolute;left:${left}px;top:${top}px;width:48px;height:48px;border:2px dashed #9ca3af;border-radius:9999px;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:26px;font-weight:700;line-height:1;box-sizing:border-box;background:rgba(0,0,0,0.18);pointer-events:none;z-index:1;">?</div>`
+
+  /**
+   * @param {number} slot
+   * @param {number} left
+   * @param {number} top
+   */
+  const placeholder = (slot, left, top) => {
+    if (!showPlaceholders || slotUnlocked(slot)) return ''
+    return placeholderCircle(left, top, `Slot ${slot}`)
+  }
 
   let numberOfQuizzes = App.quizData.numberOfQuizzes()
   let quizzesCompleted = 0
@@ -69,7 +91,7 @@ export async function customMapHtmlCreator({ App, req, solved }) {
 
   let output = ''
 
-  if (hackerQuizVisible) {
+  if (javaquestVisible) {
     if (req.lng == 'en') {
       output += `<a draggable="false" href="/quiz" style="position:absolute;left:1350px;top:120px;" class="text-reset text-decoration-none fade-in">
             <div>Hacker Quiz</div>
@@ -114,30 +136,6 @@ export async function customMapHtmlCreator({ App, req, solved }) {
                 : ''
             }
           </a>`
-  }
-
-  if (showWwwmLocked) {
-    output += `<div class="lang-picker fade-in text-reset text-decoration-none" style="position:absolute;left:1470px;top:126px;gap:8px;padding:3px 6px;z-index:1;">
-        <span style="font-weight:600;color:#ddd;">${req.lng == 'de' ? '🔒 ab 150 Punkten' : '🔒 from 150 points'}</span>
-      </div>`
-  }
-
-  if (showMortalcoilLocked) {
-    output += `<div class="lang-picker fade-in text-reset text-decoration-none" style="position:absolute;left:1670px;top:126px;gap:8px;padding:3px 6px;z-index:1;">
-        <span style="font-weight:600;color:#ddd;">${req.lng == 'de' ? '🔒 ab 200 Punkten' : '🔒 from 200 points'}</span>
-      </div>`
-  }
-
-  if (showWormsLocked) {
-    output += `<div class="lang-picker fade-in text-reset text-decoration-none" style="position:absolute;left:1823px;top:126px;gap:8px;padding:3px 6px;z-index:1;">
-        <span style="font-weight:600;color:#ddd;">${req.lng == 'de' ? '🔒 ab 250 Punkten' : '🔒 from 250 points'}</span>
-      </div>`
-  }
-
-  if (showPleaseFixMeLocked) {
-    output += `<div class="lang-picker fade-in text-reset text-decoration-none" style="position:absolute;left:1930px;top:126px;gap:8px;padding:3px 6px;z-index:1;">
-        <span style="font-weight:600;color:#ddd;">${req.lng == 'de' ? '🔒 ab 300 Punkten' : '🔒 from 300 points'}</span>
-      </div>`
   }
 
   if (wormsVisible) {
@@ -317,6 +315,18 @@ export async function customMapHtmlCreator({ App, req, solved }) {
       </script>
     `
   }
+
+  output +=
+    placeholder(1, 1358, 136) +
+    placeholder(2, 160, 980) +
+    placeholder(3, 1547, 157) +
+    placeholder(4, 1824, 137) +
+    placeholder(5, 154, 1178) +
+    placeholder(6, 1683, 139) +
+    placeholder(7, 1956, 150) +
+    (showPlaceholders && !communityVisible
+      ? placeholderCircle(1726, 576, 'Community-Bereich')
+      : '')
 
   return `
     <img style="position:absolute;left:110px;top:100px;z-index:-1;" src="/start_galaxy.png">

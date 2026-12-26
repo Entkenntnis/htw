@@ -597,20 +597,14 @@ export function setupChallenges(App) {
       if (needRefresh.current) {
         await App.challengeStats.refreshData(id)
 
-        await App.mapMeta.onChange(req.user.id)
+        const trigger = await App.mapMeta.onChange(req.user.id)
 
-        const updatedMapMeta = await App.mapMeta.get(req.user.id)
-        const nextIntroId = [1, 2, 7].find(
-          (storyId) =>
-            updatedMapMeta.storiesAvailable.includes(storyId) &&
-            !updatedMapMeta.storiesCompleted.includes(storyId)
-        )
-        if (nextIntroId) {
+        if (trigger === 1 || trigger === 2 || trigger === 7) {
           nextIntroStory = {
-            id: nextIntroId,
-            title: getStoryTitle(nextIntroId, req.lng),
+            id: trigger,
+            title: getStoryTitle(trigger, req.lng),
           }
-          App.event.create(`story-triggered-${nextIntroId}`, req.user.id)
+          App.event.create(`story-triggered-${trigger}`, req.user.id)
         }
 
         if (hardMode) {

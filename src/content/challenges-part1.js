@@ -3894,7 +3894,7 @@ export const part1 = [
   {
     id: 118,
     pos: { x: 1221, y: 761 },
-    title: { de: '/Umfrage/', en: '/Survey/' },
+    title: { de: '(Umfrage)', en: '(Survey)' },
     deps: [2, 45, 47],
     render: ({ App, req }) => {
       /**

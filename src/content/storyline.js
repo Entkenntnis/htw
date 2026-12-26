@@ -488,7 +488,7 @@ const STORIES = {
   4: { title: 'Sehnsucht', enTitle: 'Longing' },
   5: { title: 'Unschuldig', enTitle: 'Innocent' },
   6: { title: 'Ohnmacht', enTitle: 'Fainting' },
-  7: { title: 'Weiterkämpfen', enTitle: 'Keep Fighting' },
+  7: { title: 'Stolpersteine', enTitle: 'Stumbling Blocks' },
   8: { title: 'Epilog', enTitle: 'Epilogue' },
 }
 

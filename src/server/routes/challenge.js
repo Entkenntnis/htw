@@ -600,7 +600,7 @@ export function setupChallenges(App) {
         await App.mapMeta.onChange(req.user.id)
 
         const updatedMapMeta = await App.mapMeta.get(req.user.id)
-        const nextIntroId = [1, 2].find(
+        const nextIntroId = [1, 2, 7].find(
           (storyId) =>
             updatedMapMeta.storiesAvailable.includes(storyId) &&
             !updatedMapMeta.storiesCompleted.includes(storyId)

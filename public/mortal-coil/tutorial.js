@@ -423,7 +423,10 @@
     const currentLevel = typeof level !== 'undefined' ? Number(level) : -1
     const explicitLevel =
       typeof levelExplicit !== 'undefined' && Boolean(levelExplicit)
-    if (currentLevel === 0 && !explicitLevel) {
+    const autoOpenDisabled =
+      typeof disableTutorialAutoOpen !== 'undefined' &&
+      Boolean(disableTutorialAutoOpen)
+    if (currentLevel === 0 && !explicitLevel && !autoOpenDisabled) {
       openTutorial()
     }
   }

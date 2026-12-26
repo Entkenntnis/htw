@@ -155,9 +155,10 @@ export function setupMortalCoil(App) {
     let playerLevel = 0
     let level = 0
     let token = ''
+    let hasAllLevels = false
 
     if (user) {
-      const hasAllLevels =
+      hasAllLevels =
         App.config.editors.includes(user.name) ||
         App.config.demos.includes(user.name)
       const storageKey = `mortalcoil_${user.id}`
@@ -254,7 +255,7 @@ export function setupMortalCoil(App) {
             with moves as the text body (U/D/L/R). Each move slides until it hits a wall.
         -->
 
-        <script>var maxLevel = ${maxLevel};var token = "${token}"; var level = ${level}; var levelExplicit = ${hasRequestedLevel}; var width = ${
+        <script>var maxLevel = ${maxLevel};var token = "${token}"; var level = ${level}; var levelExplicit = ${hasRequestedLevel}; var disableTutorialAutoOpen = ${hasAllLevels}; var width = ${
           levelData.width
         }; var height = ${levelData.height}; var boardPacked = "${levelData.packed.toString(
           'base64'
@@ -327,7 +328,7 @@ export function setupMortalCoil(App) {
 
         <link rel="stylesheet" href="/mortal-coil/coil.css?v=10" />
         <script src="/mortal-coil/coil.js?v=8"></script>
-        <script src="/mortal-coil/tutorial.js?v=14"></script>
+        <script src="/mortal-coil/tutorial.js?v=15"></script>
       `,
     })
   })

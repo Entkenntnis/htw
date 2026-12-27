@@ -933,6 +933,7 @@ export const experimentDefs = [
       'Start: Neues, gestuftes Hinweissystem. Auch wenn die erste Aufgabe wahrscheinlich schon saturiert ist, schadet eine Messung nicht.',
     challenge: 1,
     beginnersOnly: true,
+    betterComlink: true,
     startTs: new Date('2027-02-01 00:01+0100').getTime(), // TODO
     endTs: new Date('2027-03-01 00:01+0100').getTime(), // TODO
   },

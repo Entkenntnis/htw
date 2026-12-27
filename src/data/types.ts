@@ -488,6 +488,7 @@ export interface ExperimentDefinition {
   startTs: number
   endTs: number
   beginnersOnly?: boolean
+  betterComlink?: boolean
   baseImg?: string
   trialImg?: string
   results?: ExperimentResult

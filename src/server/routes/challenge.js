@@ -6,6 +6,7 @@ import { generateWeChallToken } from '../../helper/helper.js'
 import escapeHTML from 'escape-html'
 import { purge_user_from_cache } from '../lib/expressLoadUser.js'
 import { customMapHtmlCreator } from '../../data/custom-map-html.js'
+import { experimentDefs } from '../../data/experiments.js'
 import { getStoryTitle } from '../../content/storyline.js'
 
 /**
@@ -680,6 +681,18 @@ export function setupChallenges(App) {
         ? '/set-difficulty'
         : '/map'
 
+    // Allow A/B Testing of different comlink implementations
+    let comlinkClient = withComlink.includes(id) ? 'comlink' : null
+
+    if (comlinkClient && App.experiments.showTrial(id, req)) {
+      const experiment = experimentDefs.findLast(
+        (exp) => exp.challenge == id && !exp.results
+      )
+      if (experiment?.betterComlink) {
+        comlinkClient = 'better-comlink'
+      }
+    }
+
     renderPage(App, req, res, {
       page: 'challenge',
       props: {
@@ -697,6 +710,7 @@ export function setupChallenges(App) {
         afterSolveText,
         ratio,
         withComlink: withComlink.includes(id),
+        comlinkClient,
         inMainArea,
         hardMode,
         continueLabel,

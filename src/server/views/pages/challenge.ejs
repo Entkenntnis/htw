@@ -77,7 +77,13 @@
     }
   </style>
   <div class="comlink-spacer"></div>
-  <link rel="stylesheet" href="/comlink/styles.css">
-  <script src="/comlink/<%=props.challenge.id%>.js"></script>
-  <script src="/comlink/client.js"></script>
+  <% if (props.comlinkClient === 'better-comlink') { %>
+    <link rel="stylesheet" href="/better-comlink/styles.css">
+    <script src="/better-comlink/<%=props.challenge.id%>.js"></script>
+    <script src="/better-comlink/client.js"></script>
+  <% } else { %>
+    <link rel="stylesheet" href="/comlink/styles.css">
+    <script src="/comlink/<%=props.challenge.id%>.js"></script>
+    <script src="/comlink/client.js"></script>
+  <% } %>
 <% } %>

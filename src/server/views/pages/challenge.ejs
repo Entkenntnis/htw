@@ -69,6 +69,7 @@
 <style>@media (max-width: 480px) { .page-header { display: none; } }</style>
 
 <% if (locale === 'de' && props.withComlink) { %>
+  <% const betterComlinkVersion = 54 %>
   <style>
     @media (max-width: 1005px) {
       .comlink-spacer {
@@ -78,9 +79,9 @@
   </style>
   <div class="comlink-spacer"></div>
   <% if (props.comlinkClient === 'better-comlink') { %>
-    <link rel="stylesheet" href="/better-comlink/styles.css">
-    <script src="/better-comlink/<%=props.challenge.id%>.js"></script>
-    <script src="/better-comlink/client.js"></script>
+    <link rel="stylesheet" href="/better-comlink/styles.css?v=<%= betterComlinkVersion %>">
+    <script src="/better-comlink/<%=props.challenge.id%>.js?v=<%= betterComlinkVersion %>"></script>
+    <script src="/better-comlink/client.js?v=<%= betterComlinkVersion %>"></script>
   <% } else { %>
     <link rel="stylesheet" href="/comlink/styles.css">
     <script src="/comlink/<%=props.challenge.id%>.js"></script>

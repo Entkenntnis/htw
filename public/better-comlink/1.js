@@ -94,7 +94,7 @@ const BETTER_COMLINK = {
         },
         {
           type: 'text',
-          text: 'Die Info, die dich weiterbringt, steckt in Kiwis Nachricht. Schaue erst, welche Informationen du hast. Viele Hacker fangen so an. Was erfährst du dort?',
+          text: 'Die Info, die dich weiterbringt, steckt in Kiwis Nachricht. Schaue erst, welche Informationen du hast. Was erfährst du dort?',
         },
       ],
     },
@@ -290,7 +290,7 @@ const BETTER_COMLINK = {
         },
         {
           type: 'text',
-          text: 'Mit Punkt-vor-Strich kommst du hier auf das richtige Ergebnis. Beim Hacken geht es oft darum, genau zu verstehen, wie etwas funktioniert und welche Regeln dahinterstecken.',
+          text: 'Mit Punkt-vor-Strich kommst du hier auf das richtige Ergebnis. Beim Hacken geht es oft darum, zu verstehen, wie etwas funktioniert und welche Regeln dahinterstecken.',
         },
       ],
     },

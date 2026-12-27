@@ -483,6 +483,8 @@ export function setupChallenges(App) {
 
     /** @type {{ id: number, title: string } | null} */
     let nextIntroStory = null
+    /** @type {{ id: number, title: string } | null} */
+    let newStoryHint = null
 
     if (correct) {
       // mini uncritical ux improvement
@@ -599,10 +601,21 @@ export function setupChallenges(App) {
 
         const trigger = await App.mapMeta.onChange(req.user.id)
 
-        if (trigger === 1 || trigger === 2 || trigger === 7) {
-          nextIntroStory = {
+        if (trigger) {
+          const story = {
             id: trigger,
             title: getStoryTitle(trigger, req.lng),
+          }
+          if (trigger === 1 || trigger === 2 || trigger === 7) {
+            nextIntroStory = story
+          } else if (
+            trigger === 3 ||
+            trigger === 4 ||
+            trigger === 5 ||
+            trigger === 6 ||
+            trigger === 8
+          ) {
+            newStoryHint = story
           }
           App.event.create(`story-triggered-${trigger}`, req.user.id)
         }
@@ -701,6 +714,7 @@ export function setupChallenges(App) {
         hardMode,
         continueLabel,
         continueHref,
+        newStoryHint,
       },
       backButton: false,
       title: challengeTitle,

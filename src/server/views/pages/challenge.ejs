@@ -39,6 +39,13 @@
   <% if (props.correct === true) { %>
     <%- props.afterSolveText %>
     <p><a href="<%= props.continueHref %>" id="continue-button"><%= props.continueLabel %></a></p>
+    <% if (props.newStoryHint) { %>
+      <div style="height:200px"></div>
+      <p style="color: gray; font-size: 14px;">
+        <%= locale === 'de' ? 'Ein neues Kapitel des Reiseberichts ist verfügbar:' : 'A new chapter of the Travel Log is available:' %>
+        <a href="/story/<%= props.newStoryHint.id %>"><%= props.newStoryHint.title %></a>
+      </p>
+    <% } %>
     <% if (!props.afterSolveText) { %>
       <script>
         // Auto-focus continue button if no additional text is shown

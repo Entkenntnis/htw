@@ -20,6 +20,9 @@
   const STORE_KEY = Number.isFinite(challengeId)
     ? `better_comlink_${challengeId}`
     : 'better_comlink'
+  const EVENT_CHALLENGE_KEY = Number.isFinite(challengeId)
+    ? challengeId
+    : 'unknown'
 
   let maxOpened = loadMaxOpened()
   let overlay = null
@@ -103,7 +106,16 @@
       return
     }
 
+    trackEvent(`hint_open_${hint.level}`)
     openModal(hint)
+  }
+
+  function trackEvent(action) {
+    fetch(
+      `/api/event?key=${encodeURIComponent(
+        `better_comlink_${EVENT_CHALLENGE_KEY}_${action}`
+      )}`
+    ).catch(() => {})
   }
 
   function openModal(hint) {
@@ -239,5 +251,9 @@
   header.addEventListener('click', () => {
     const isExpanded = header.getAttribute('aria-expanded') === 'true'
     setExpanded(!isExpanded)
+
+    if (!isExpanded) {
+      trackEvent('panel_open')
+    }
   })
 })()

@@ -934,7 +934,17 @@ export const experimentDefs = [
     challenge: 1,
     beginnersOnly: true,
     betterComlink: true,
-    startTs: new Date('2027-02-01 00:01+0100').getTime(), // TODO
-    endTs: new Date('2027-03-01 00:01+0100').getTime(), // TODO
+    startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
+    endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
+  },
+  {
+    id: 46,
+    description:
+      'Nicht blinzeln: Neues, gestuftes Hinweissystem als Alternative zum bisherigen COM-LINK mit hoffentlich besserer Zugänglichkeit.',
+    challenge: 24,
+    beginnersOnly: true,
+    betterComlink: true,
+    startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
+    endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
   },
 ]

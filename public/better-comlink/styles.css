@@ -258,6 +258,25 @@
   font-family: inherit;
 }
 
+.bc-flash-dots {
+  animation: bc-flash 4s ease-in-out infinite;
+}
+
+@keyframes bc-flash {
+  0%,
+  8%,
+  100% {
+    opacity: 1;
+  }
+  16%,
+  86% {
+    opacity: 0.08;
+  }
+  94% {
+    opacity: 1;
+  }
+}
+
 .bc-modal-footer {
   display: flex;
   justify-content: flex-end;
@@ -329,5 +348,9 @@
   .bc-toggle,
   .bc-btn {
     transition: none;
+  }
+
+  .bc-flash-dots {
+    animation: none;
   }
 }

@@ -487,6 +487,7 @@ export interface ExperimentDefinition {
   description: string
   startTs: number
   endTs: number
+  beginnersOnly?: boolean
   baseImg?: string
   trialImg?: string
   results?: ExperimentResult

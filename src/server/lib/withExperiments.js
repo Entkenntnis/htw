@@ -33,12 +33,6 @@ export function withExperiments(App) {
         return null
       }
 
-      if (req.session.__hackyExperimentOptOutBecauseHardMode) {
-        if (App.challenges.dataMap[id]?.hasHardVersion) {
-          return null
-        }
-      }
-
       if (relevantExperiments.length > 1) {
         if (process.env.UBERSPACE) {
           // ignore in production
@@ -51,6 +45,13 @@ export function withExperiments(App) {
       }
 
       const exp = relevantExperiments[0]
+
+      if (
+        req.session.__hackyExperimentOptOutBecauseHardMode &&
+        (exp.beginnersOnly || App.challenges.dataMap[id]?.hasHardVersion)
+      ) {
+        return null
+      }
 
       // calculate sha-256 of user id + experiment id + a fixed salt and output as binary hash
       const hash = crypto

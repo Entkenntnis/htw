@@ -927,4 +927,24 @@ export const experimentDefs = [
     learning:
       'Absolut klare Empfehlung, diese Änderung umzusetzen, also ein krass hoher Effekt und das Engagement ist deutlich besser. Es ist selten, dass eine Änderung so klare Ergebnisse zeigt. Und ich würde auch sagen, von der Mechanik her ist die Aufgabe sogar anspruchsvoller geworden, weil man mehr Informationen verknüpfen muss. Der Humor gefällt mir ... und kommt anscheinend auch bei der Zielgruppe an.',
   },
+  {
+    id: 45,
+    description:
+      'Start: Neues, gestuftes Hinweissystem. Auch wenn die erste Aufgabe wahrscheinlich schon saturiert ist, schadet eine Messung nicht.',
+    challenge: 1,
+    beginnersOnly: true,
+    betterComlink: true,
+    startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
+    endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
+  },
+  {
+    id: 46,
+    description:
+      'Nicht blinzeln: Neues, gestuftes Hinweissystem als Alternative zum bisherigen COM-LINK mit hoffentlich besserer Zugänglichkeit.',
+    challenge: 24,
+    beginnersOnly: true,
+    betterComlink: true,
+    startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
+    endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
+  },
 ]

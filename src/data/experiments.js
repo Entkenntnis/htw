@@ -947,4 +947,14 @@ export const experimentDefs = [
     startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
     endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
   },
+  {
+    id: 47,
+    description:
+      'Zitronentinte: Neues, gestuftes Hinweissystem als Alternative zum bisherigen COM-LINK mit hoffentlich besserer Zugänglichkeit.',
+    challenge: 5,
+    beginnersOnly: true,
+    betterComlink: true,
+    startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
+    endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
+  },
 ]

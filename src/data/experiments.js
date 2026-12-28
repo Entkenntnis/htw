@@ -967,4 +967,14 @@ export const experimentDefs = [
     startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
     endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
   },
+  {
+    id: 49,
+    description:
+      'Notiz: Mich nervt es tatsächlich, dass mobile Browser es sooo schwer machen, die URL zu verändern',
+    challenge: 16,
+    beginnersOnly: true,
+    betterComlink: true,
+    startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
+    endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
+  },
 ]

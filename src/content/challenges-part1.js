@@ -470,14 +470,14 @@ export const part1 = [
     hasHardVersion: true,
     // date: '2017-05-17',
     deps: [1],
-    render: ({ App, req, hardMode }) => {
+    render: ({ hardMode }) => {
       return {
         de: story(
           'Kiwi',
           `
             <p>Mit Zitronentinte kann man geheime Botschaften schreiben. Ich wünschte, ich hätte das als Kind gewusst! Der Trick ist so einfach: Ich schreibe einen Text mit dem Saft einer Zitrone. Auf den ersten Blick scheint das Papier leer zu sein. Doch sobald jemand das Papier über einer Flamme erhitzt, färbt sich der Zitronensaft und die verborgene Nachricht wird sichtbar.</p>
   
-            ${App.experiments.showTrial(5, req) ? '' : '<p>Ich hätte mir wahrscheinlich ständig selbst Nachrichten geschrieben, haha.</p>'}
+            <p>Ich hätte mir wahrscheinlich ständig selbst Nachrichten geschrieben, haha.</p>
   
             <p>Beim Hacken gibt es etwas Ähnliches, das auch digital funktioniert. Unten findest du ein "präpariertes" Blatt Papier. Finde die Antwort.</p>
         `,

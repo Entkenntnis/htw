@@ -950,8 +950,18 @@ export const experimentDefs = [
   {
     id: 47,
     description:
-      'Zitronentinte: Neues, gestuftes Hinweissystem als Alternative zum bisherigen COM-LINK mit hoffentlich besserer Zugänglichkeit.',
+      'Zitronentinte: Die visuellen Hinweise könnten klarer sein und erklären, was die Aufgabe ist.',
     challenge: 5,
+    beginnersOnly: true,
+    betterComlink: true,
+    startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
+    endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
+  },
+  {
+    id: 48,
+    description:
+      'Benutzername: Wie bekomme ich die Leute dazu, Dinge auszuprobieren?',
+    challenge: 15,
     beginnersOnly: true,
     betterComlink: true,
     startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO

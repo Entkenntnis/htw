@@ -868,7 +868,7 @@ export const part1 = [
     title: { de: 'Notiz', en: 'Note' },
     // date: '2017-05-18',
     deps: [15, 24],
-    render: ({ App, req }) => {
+    render: () => {
       return {
         de: story(
           'Kiwi',
@@ -878,8 +878,6 @@ export const part1 = [
         <p>Ich wollte dir eigentlich die wichtige Notiz verlinken, aber jetzt musst du einen Weg um meinen Fehler herum finden:</p>
 
         <p><a href="/wihtige_notiz.txt" target="_blank">https://hack.arrrg.de/wihtige_notiz.txt</a></p>
-        
-        ${App.experiments.showTrial(16, req) ? '<p style="margin-top: -16px; color: gray;">↑↑↑ öffne den Link ↑↑↑</p>' : ''}
     `
         ),
         en: story(

@@ -93,7 +93,7 @@ const BETTER_COMLINK = {
                 <title id="bc-g2-title">Hinweis 2</title>
                 <desc id="bc-g2-desc">
                   Ein Miniatur-Eingabefeld mit „anna42“ und einem Pfeil daneben,
-                  darunter die rote Rückmeldung „'24anna' falsch“ neben einer
+                  darunter die rote Rückmeldung „'24anna' ist falsch“ neben einer
                   Denkblase mit Fragezeichen.
                 </desc>
 
@@ -142,7 +142,7 @@ const BETTER_COMLINK = {
                   font-size="16"
                   font-weight="700"
                 >
-                  '24anna' falsch
+                  '24anna' ist falsch
                 </text>
 
                 <rect

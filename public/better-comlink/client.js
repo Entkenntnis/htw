@@ -52,7 +52,6 @@
           aria-controls="better-comlink-body"
           aria-label="COM-LINK umschalten"
         >
-          <span class="bc-led" aria-hidden="true"></span>
           <span class="bc-title">
             COM-LINK&nbsp;&nbsp;<span id="better-comlink-character" class="bc-character"></span>
           </span>

@@ -150,7 +150,7 @@ const BETTER_COMLINK = {
       blocks: [
         {
           type: 'text',
-          text: 'Die Antwort lautet nicht „Normand Veilleux“. Das ist der Künstler, der das Gemälde mit ASCII-Zeichen nachgestaltet hat. Das Gemälde ist auch so bekannt, weil viele Menschen es immer wieder, auch mit neuen technischen Mitteln, neu interpretieren.',
+          text: 'Die Antwort lautet nicht „Normand Veilleux“. Das ist der Künstler, der das Gemälde mit ASCII-Zeichen nachgestaltet hat. Hacking muss nicht nur mit Technik zu tun haben. Die Verbindung mit Kunst macht es für manche Leute besonders interessant.',
         },
       ],
     },

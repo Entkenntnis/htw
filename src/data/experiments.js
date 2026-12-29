@@ -997,4 +997,14 @@ export const experimentDefs = [
     startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
     endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
   },
+  {
+    id: 52,
+    description:
+      'Minecraft: COMLINK ist bei der Aufgabe ESSENTIELL, weil viele Menschen sich doch nicht so gut mit Minecraft auskenne.',
+    challenge: 336,
+    beginnersOnly: true,
+    betterComlink: true,
+    startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
+    endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
+  },
 ]

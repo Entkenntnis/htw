@@ -1017,4 +1017,14 @@ export const experimentDefs = [
     startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
     endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
   },
+  {
+    id: 54,
+    description:
+      "ASCII: Ich vertraue vielleicht der KI zu viel, aber die Visuals sind gar nicht so schlecht und passen gut zum Inhalt, soooo. Let's try it.",
+    challenge: 4,
+    beginnersOnly: true,
+    betterComlink: true,
+    startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
+    endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
+  },
 ]

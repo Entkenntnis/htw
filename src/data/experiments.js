@@ -977,4 +977,14 @@ export const experimentDefs = [
     startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
     endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
   },
+  {
+    id: 50,
+    description:
+      'Taschenrechner: Nicht jeder Hinweis braucht zwingend eine Visual, aber sobald der Gedanken komplizierter wird, z.B. bei Hinweis 3, sollte man schon was bauen.',
+    challenge: 110,
+    beginnersOnly: true,
+    betterComlink: true,
+    startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
+    endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
+  },
 ]

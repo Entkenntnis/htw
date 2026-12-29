@@ -987,4 +987,14 @@ export const experimentDefs = [
     startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
     endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
   },
+  {
+    id: 51,
+    description:
+      'Gemälde: Eine so "einfache" Aufgabe, aber ich sollte nicht unterschätzen, wie viel Unterstützung Menschen brauchen.',
+    challenge: 68,
+    beginnersOnly: true,
+    betterComlink: true,
+    startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
+    endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
+  },
 ]

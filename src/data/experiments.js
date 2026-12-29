@@ -934,8 +934,8 @@ export const experimentDefs = [
     challenge: 1,
     beginnersOnly: true,
     betterComlink: true,
-    startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
-    endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
+    startTs: new Date('2026-12-30 01:01+0100').getTime(),
+    endTs: new Date('2027-03-03 01:01+0100').getTime(),
   },
   {
     id: 46,
@@ -944,8 +944,8 @@ export const experimentDefs = [
     challenge: 24,
     beginnersOnly: true,
     betterComlink: true,
-    startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
-    endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
+    startTs: new Date('2026-12-30 01:02+0100').getTime(),
+    endTs: new Date('2027-03-03 01:02+0100').getTime(),
   },
   {
     id: 47,
@@ -954,8 +954,8 @@ export const experimentDefs = [
     challenge: 5,
     beginnersOnly: true,
     betterComlink: true,
-    startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
-    endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
+    startTs: new Date('2026-12-30 01:03+0100').getTime(),
+    endTs: new Date('2027-03-03 01:03+0100').getTime(),
   },
   {
     id: 48,
@@ -964,8 +964,8 @@ export const experimentDefs = [
     challenge: 15,
     beginnersOnly: true,
     betterComlink: true,
-    startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
-    endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
+    startTs: new Date('2026-12-30 01:04+0100').getTime(),
+    endTs: new Date('2027-03-03 01:04+0100').getTime(),
   },
   {
     id: 49,
@@ -974,8 +974,8 @@ export const experimentDefs = [
     challenge: 16,
     beginnersOnly: true,
     betterComlink: true,
-    startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
-    endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
+    startTs: new Date('2026-12-30 01:05+0100').getTime(),
+    endTs: new Date('2027-03-03 01:05+0100').getTime(),
   },
   {
     id: 50,
@@ -984,8 +984,8 @@ export const experimentDefs = [
     challenge: 110,
     beginnersOnly: true,
     betterComlink: true,
-    startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
-    endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
+    startTs: new Date('2026-12-30 01:06+0100').getTime(),
+    endTs: new Date('2027-03-03 01:06+0100').getTime(),
   },
   {
     id: 51,
@@ -994,8 +994,8 @@ export const experimentDefs = [
     challenge: 68,
     beginnersOnly: true,
     betterComlink: true,
-    startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
-    endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
+    startTs: new Date('2026-12-30 01:07+0100').getTime(),
+    endTs: new Date('2027-03-03 01:07+0100').getTime(),
   },
   {
     id: 52,
@@ -1004,8 +1004,8 @@ export const experimentDefs = [
     challenge: 336,
     beginnersOnly: true,
     betterComlink: true,
-    startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
-    endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
+    startTs: new Date('2026-12-30 01:08+0100').getTime(),
+    endTs: new Date('2027-03-03 01:08+0100').getTime(),
   },
   {
     id: 53,
@@ -1014,8 +1014,8 @@ export const experimentDefs = [
     challenge: 6,
     beginnersOnly: true,
     betterComlink: true,
-    startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
-    endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
+    startTs: new Date('2026-12-30 01:09+0100').getTime(),
+    endTs: new Date('2027-03-03 01:09+0100').getTime(),
   },
   {
     id: 54,
@@ -1024,7 +1024,7 @@ export const experimentDefs = [
     challenge: 4,
     beginnersOnly: true,
     betterComlink: true,
-    startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
-    endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
+    startTs: new Date('2026-12-30 01:10+0100').getTime(),
+    endTs: new Date('2027-03-03 01:10+0100').getTime(),
   },
 ]

@@ -1007,4 +1007,14 @@ export const experimentDefs = [
     startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
     endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
   },
+  {
+    id: 53,
+    description:
+      'HTML: Eigentlich eine ziemlich klare Sache, oder? Die Hinweise sollten eine gute Ergänzung sein zu den vorhandenen Hilfestellungen.',
+    challenge: 6,
+    beginnersOnly: true,
+    betterComlink: true,
+    startTs: new Date('2030-02-01 00:01+0100').getTime(), // TODO
+    endTs: new Date('2030-03-01 00:01+0100').getTime(), // TODO
+  },
 ]

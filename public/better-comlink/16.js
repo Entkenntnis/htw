@@ -241,7 +241,7 @@ const BETTER_COMLINK = {
         },
         {
           type: 'text',
-          text: 'Klicke einmal auf die Adresse in der Adressleiste deines Browsers, um den Link zu bearbeiten. Die Adressleiste findest du meist oben zwischen den Tabs und dem Inhalt.',
+          text: 'Klicke auf die Adresse in der Adressleiste deines Browsers, um den Link zu bearbeiten. Die Adressleiste findest du meist oben zwischen den Tabs und dem Inhalt.',
         },
       ],
     },
